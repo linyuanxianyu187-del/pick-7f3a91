@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>第三批 选图</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+  background:#f4f5f7;color:#1c1e21;
+  padding-bottom:calc(78px + env(safe-area-inset-bottom));
+  -webkit-user-select:none;user-select:none;
+}
+.bar{
+  position:sticky;top:0;z-index:60;display:flex;flex-wrap:wrap;gap:10px;align-items:center;
+  padding:12px 20px;background:#fff;border-bottom:1px solid #e4e6e9;
+  box-shadow:0 1px 3px rgba(0,0,0,.04);
+}
+.brand{font-weight:650;font-size:15px;letter-spacing:.2px;margin-right:6px}
+.hint{font-size:12px;color:#8a8f98}
+#q{
+  flex:0 1 200px;min-width:120px;padding:7px 12px;border:1px solid #dcdfe3;border-radius:8px;
+  font-size:13px;outline:none;background:#fafbfc;font-family:inherit;
+}
+#q:focus{border-color:#2563eb;background:#fff}
+.spacer{flex:1}
+main{padding:18px 20px 10px;max-width:1600px;margin:0 auto}
+.sec{margin-bottom:26px}
+.sec h2{
+  display:flex;align-items:baseline;gap:10px;margin:0 0 10px;font-size:15px;font-weight:650;
+  padding-bottom:7px;border-bottom:1px solid #e4e6e9;
+}
+.sec h2 .n{font-size:12px;font-weight:400;color:#8a8f98}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(186px,1fr));gap:14px}
+.card{
+  position:relative;background:#fff;border:1px solid #e4e6e9;border-radius:10px;overflow:hidden;
+  cursor:pointer;transition:border-color .12s,box-shadow .12s,transform .12s;
+}
+.card:hover{border-color:#c6cbd2}
+.card.on{border-color:#2563eb;box-shadow:0 0 0 2px rgba(37,99,235,.22)}
+.thumb{
+  width:100%;aspect-ratio:1/1;background-color:#eeeff1;
+  background-size:contain;background-repeat:no-repeat;background-position:center;
+  -webkit-user-drag:none;
+}
+.shield{position:absolute;left:0;right:0;top:0;aspect-ratio:1/1;background:transparent}
+.num{
+  position:absolute;left:8px;top:8px;padding:2px 7px;border-radius:5px;
+  background:rgba(20,22,26,.72);color:#fff;font-size:11px;font-weight:600;
+  letter-spacing:.4px;font-variant-numeric:tabular-nums;pointer-events:none;
+}
+.tick{
+  position:absolute;right:8px;top:8px;width:22px;height:22px;border-radius:50%;
+  background:#2563eb;color:#fff;font-size:13px;line-height:22px;text-align:center;
+  opacity:0;transform:scale(.7);transition:.14s;pointer-events:none;
+}
+.card.on .tick{opacity:1;transform:scale(1)}
+.zoom{
+  position:absolute;right:6px;bottom:44px;width:26px;height:26px;border:0;border-radius:6px;
+  background:rgba(20,22,26,.62);color:#fff;font-size:13px;cursor:plain;opacity:.55;
+  transition:.12s;line-height:1;
+}
+.card:hover .zoom{opacity:1}
+.zoom:hover{background:rgba(20,22,26,.85)}
+.note{
+  display:block;width:100%;border:0;border-top:1px solid #eef0f2;padding:6px 9px;
+  font-size:12px;font-family:inherit;color:#333;background:#fff;outline:none;
+  -webkit-user-select:text;user-select:text;
+}
+.note:focus{background:#fbfcfe;border-top-color:#c9d4e8}
+.note::placeholder{color:#adb3bb}
+.dock{
+  position:fixed;left:0;right:0;bottom:0;z-index:70;display:flex;align-items:center;gap:10px;
+  padding:11px 20px calc(11px + env(safe-area-inset-bottom));
+  background:#fff;border-top:1px solid #e4e6e9;
+  box-shadow:0 -1px 4px rgba(0,0,0,.05);
+}
+.dock .label{font-size:13px;color:#5a6068}
+.dock .label b{color:#2563eb;font-size:15px}
+button.btn{
+  padding:8px 16px;border:1px solid #dcdfe3;border-radius:8px;background:#fff;color:#24272c;
+  font-size:13px;font-family:inherit;cursor:pointer;transition:.12s;font-weight:500;
+}
+button.btn:hover{background:#f4f6f9;border-color:#c6cbd2}
+button.btn.primary{background:#2563eb;border-color:#2563eb;color:#fff}
+button.btn.primary:hover{background:#1d4fd8}
+button.btn:disabled{opacity:.45;cursor:not-allowed}
+.lb{
+  position:fixed;inset:0;z-index:200;display:none;background:rgba(14,16,19,.9);
+  padding:34px;cursor:zoom-out;
+}
+.lb.on{display:flex;align-items:center;justify-content:center}
+.lbimg{
+  max-width:100%;max-height:100%;width:1100px;height:80vh;
+  background-size:contain;background-repeat:no-repeat;background-position:center;
+}
+.lbcap{position:absolute;left:0;right:0;bottom:14px;text-align:center;color:#d6d9de;font-size:12px}
+.empty{color:#8a8f98;font-size:13px;padding:30px 4px}
+@media(max-width:640px){
+  .bar{padding:10px 12px;gap:8px}
+  main{padding:12px 12px 8px}
+  .grid{grid-template-columns:repeat(2,1fr);gap:10px}
+  #q{flex:1 1 100%}
+  .brand{font-size:14px}
+  .hint{display:none}
+  .lb{padding:12px}
+  .lbimg{height:70vh}
+  button.btn{flex:1;padding:11px 10px;font-size:14px}
+  .zoom{opacity:1;width:30px;height:30px;bottom:48px}
+  .dock .label{font-size:12px}
+  /* 手机上「复制清单」更顺手：不用发文件回来，粘贴到微信即可 */
+  .dock #btnCopy{background:#2563eb;border-color:#2563eb;color:#fff}
+  .dock #btnCopy:hover{background:#1d4fd8}
+  .dock{flex-wrap:wrap}
+  button.btn{flex:1 1 30%}
+  .dock #btnSubmit{flex:1 1 100%;order:-1}
+}
+</style>
+</head>
+<body>
+<div class="bar">
+  <div class="brand">第三批 选图</div>
+  <input id="q" type="search" placeholder="搜索角色名…" autocomplete="off">
+  <span class="hint">点卡片＝选中，勾完点「提交给画师」</span>
+  <span class="spacer"></span>
+</div>
+
+<main id="wrap"></main>
+
+<div class="dock">
+  <span class="label">已选 <b id="sel">0</b> 张</span>
+  <span class="spacer"></span>
+  <button class="btn" id="btnCopy">复制清单</button>
+  <button class="btn primary" id="btnSubmit" style="display:none">提交给画师</button>
+</div>
+
+<div class="lb" id="lb"><div class="lbimg" id="lbimg"></div><div class="lbcap" id="lbcap"></div></div>
+
+<script>
+const DATA = [{"name": "八重神子", "items": [{"id": "01", "file": "八重神子/01.png", "src": "b3212979901c.webp"}, {"id": "02", "file": "八重神子/02.png", "src": "2866ae57693e.webp"}, {"id": "03", "file": "八重神子/03.png", "src": "8d3e98524e1b.webp"}, {"id": "04", "file": "八重神子/04.png", "src": "adf43656fc54.webp"}, {"id": "05", "file": "八重神子/05.png", "src": "d5994ec00a3b.webp"}, {"id": "06", "file": "八重神子/06.png", "src": "a8036effc82d.webp"}, {"id": "07", "file": "八重神子/07.png", "src": "7d90e42f9697.webp"}, {"id": "08", "file": "八重神子/08.png", "src": "04a87a77998c.webp"}, {"id": "09", "file": "八重神子/09.png", "src": "1f8559b336cf.webp"}, {"id": "10", "file": "八重神子/10.png", "src": "412b95aa1e61.webp"}, {"id": "11", "file": "八重神子/11.png", "src": "3218d15c85c5.webp"}, {"id": "12", "file": "八重神子/12.png", "src": "41d79bda5d6c.webp"}, {"id": "13", "file": "八重神子/13.png", "src": "a02592de39b9.webp"}, {"id": "14", "file": "八重神子/14.png", "src": "855195f0c77d.webp"}, {"id": "15", "file": "八重神子/15.png", "src": "207154a4a93f.webp"}, {"id": "16", "file": "八重神子/16.png", "src": "674089e27f89.webp"}, {"id": "17", "file": "八重神子/17.png", "src": "06117f88c187.webp"}, {"id": "18", "file": "八重神子/18.png", "src": "0c149a6e3f65.webp"}, {"id": "19", "file": "八重神子/19.png", "src": "b15553424406.webp"}, {"id": "20", "file": "八重神子/20.png", "src": "63849dbd232b.webp"}, {"id": "21", "file": "八重神子/21.png", "src": "4702de052a30.webp"}, {"id": "22", "file": "八重神子/22.png", "src": "23ad553d06db.webp"}, {"id": "23", "file": "八重神子/23.png", "src": "8c34331e496f.webp"}, {"id": "24", "file": "八重神子/24.png", "src": "d82184ec6998.webp"}, {"id": "25", "file": "八重神子/25.png", "src": "6020178b3deb.webp"}, {"id": "26", "file": "八重神子/26.png", "src": "10482c05e584.webp"}, {"id": "27", "file": "八重神子/27.png", "src": "5ef5a1998c5f.webp"}, {"id": "28", "file": "八重神子/28.png", "src": "cb4a238d7ed4.webp"}, {"id": "29", "file": "八重神子/29.png", "src": "547a9eb92ba7.webp"}, {"id": "30", "file": "八重神子/30.png", "src": "04c38f9d7322.webp"}, {"id": "31", "file": "八重神子/31.png", "src": "494a165d1154.webp"}, {"id": "32", "file": "八重神子/32.png", "src": "e23ff4f0fb7b.webp"}, {"id": "33", "file": "八重神子/33.png", "src": "bc0acf54a87d.webp"}, {"id": "34", "file": "八重神子/34.png", "src": "c2ef56abd985.webp"}, {"id": "35", "file": "八重神子/35.png", "src": "5eb36ad3531d.webp"}, {"id": "36", "file": "八重神子/36.png", "src": "11bcb56e12cf.webp"}, {"id": "37", "file": "八重神子/37.png", "src": "f2f16116ecb8.webp"}, {"id": "38", "file": "八重神子/38.png", "src": "503af97f3945.webp"}, {"id": "39", "file": "八重神子/39.png", "src": "ca311b561de0.webp"}, {"id": "40", "file": "八重神子/40.png", "src": "e893b36b9621.webp"}, {"id": "41", "file": "八重神子/41.png", "src": "cbfd822fa5ee.webp"}, {"id": "42", "file": "八重神子/42.png", "src": "af1e4741b807.webp"}, {"id": "43", "file": "八重神子/43.png", "src": "72d216222f59.webp"}, {"id": "44", "file": "八重神子/44.png", "src": "c1c4773aed63.webp"}, {"id": "45", "file": "八重神子/45.png", "src": "6d4b74e7be91.webp"}, {"id": "46", "file": "八重神子/46.png", "src": "c15f382e2c76.webp"}, {"id": "47", "file": "八重神子/47.png", "src": "6b0c32442d78.webp"}, {"id": "48", "file": "八重神子/48.png", "src": "1437758f23e7.webp"}, {"id": "49", "file": "八重神子/49.png", "src": "cc12f5a15da8.webp"}, {"id": "50", "file": "八重神子/50.png", "src": "ebadc2ef4954.webp"}, {"id": "51", "file": "八重神子/51.png", "src": "5262b2c3b253.webp"}, {"id": "52", "file": "八重神子/52.png", "src": "0e65e7cf178b.webp"}, {"id": "53", "file": "八重神子/53.png", "src": "9885d9f7d148.webp"}, {"id": "54", "file": "八重神子/54.png", "src": "64545c3777e8.webp"}, {"id": "55", "file": "八重神子/55.png", "src": "4befad7733f4.webp"}, {"id": "56", "file": "八重神子/56.png", "src": "be721156b65c.webp"}, {"id": "57", "file": "八重神子/57.png", "src": "9b6db66d4224.webp"}, {"id": "58", "file": "八重神子/58.png", "src": "748921bfdc1a.webp"}, {"id": "59", "file": "八重神子/59.png", "src": "d770fb2c052d.webp"}, {"id": "60", "file": "八重神子/60.png", "src": "be9275f6099b.webp"}, {"id": "61", "file": "八重神子/61.png", "src": "2284ba25e797.webp"}, {"id": "62", "file": "八重神子/62.png", "src": "bd64a91b6d0c.webp"}, {"id": "63", "file": "八重神子/63.png", "src": "d29f8d4c60eb.webp"}, {"id": "64", "file": "八重神子/64.png", "src": "2f0e31dc1298.webp"}, {"id": "65", "file": "八重神子/65.png", "src": "df9123862e41.webp"}, {"id": "66", "file": "八重神子/66.png", "src": "2278bce6144c.webp"}, {"id": "67", "file": "八重神子/67.png", "src": "f469552855a6.webp"}]}, {"name": "冰皇", "items": [{"id": "01", "file": "冰皇/01.png", "src": "a02de2df644f.webp"}, {"id": "02", "file": "冰皇/02.png", "src": "398b6700f899.webp"}, {"id": "03", "file": "冰皇/03.png", "src": "c9d7a5514573.webp"}, {"id": "04", "file": "冰皇/04.png", "src": "e7b536643e32.webp"}, {"id": "05", "file": "冰皇/05.png", "src": "edf4147cc8bf.webp"}, {"id": "06", "file": "冰皇/06.png", "src": "035d3df1fbc1.webp"}, {"id": "07", "file": "冰皇/07.png", "src": "959de131cbc8.webp"}, {"id": "08", "file": "冰皇/08.png", "src": "d96eeb268fff.webp"}, {"id": "09", "file": "冰皇/09.png", "src": "8c809bc4c3b1.webp"}, {"id": "10", "file": "冰皇/10.png", "src": "f637cf9e91fc.webp"}, {"id": "11", "file": "冰皇/11.png", "src": "a9a81c76e916.webp"}, {"id": "12", "file": "冰皇/12.png", "src": "cb1b0dbecd06.webp"}, {"id": "13", "file": "冰皇/13.png", "src": "3a4d12d9df70.webp"}, {"id": "14", "file": "冰皇/14.png", "src": "a5effc8e1ec0.webp"}, {"id": "15", "file": "冰皇/15.png", "src": "bca3c655bc6a.webp"}, {"id": "16", "file": "冰皇/16.png", "src": "c6657f6c0a24.webp"}, {"id": "17", "file": "冰皇/17.png", "src": "b337a3a90e1e.webp"}, {"id": "18", "file": "冰皇/18.png", "src": "ac899fb22d5b.webp"}, {"id": "19", "file": "冰皇/19.png", "src": "c16829db23e3.webp"}, {"id": "20", "file": "冰皇/20.png", "src": "e8740ea44cc9.webp"}, {"id": "21", "file": "冰皇/21.png", "src": "1494e034df41.webp"}, {"id": "22", "file": "冰皇/22.png", "src": "eaa0b4db6bb8.webp"}, {"id": "23", "file": "冰皇/23.png", "src": "ec6077a5115f.webp"}, {"id": "24", "file": "冰皇/24.png", "src": "8538242f58c5.webp"}, {"id": "25", "file": "冰皇/25.png", "src": "a91370706cb9.webp"}, {"id": "26", "file": "冰皇/26.png", "src": "69f0c8e4b0ef.webp"}, {"id": "27", "file": "冰皇/27.png", "src": "cd2e1866dc9d.webp"}, {"id": "28", "file": "冰皇/28.png", "src": "f5c34a296d1f.webp"}, {"id": "29", "file": "冰皇/29.png", "src": "f206798e50b1.webp"}, {"id": "30", "file": "冰皇/30.png", "src": "5f3816fa2241.webp"}, {"id": "31", "file": "冰皇/31.png", "src": "f4dced3ce04d.webp"}, {"id": "32", "file": "冰皇/32.png", "src": "f31aa312cb92.webp"}, {"id": "33", "file": "冰皇/33.png", "src": "228becde8ad6.webp"}, {"id": "34", "file": "冰皇/34.png", "src": "14240e63e194.webp"}, {"id": "35", "file": "冰皇/35.png", "src": "809c39808ede.webp"}, {"id": "36", "file": "冰皇/36.png", "src": "ac0859a415f6.webp"}, {"id": "37", "file": "冰皇/37.png", "src": "8b3080e3ecc0.webp"}, {"id": "38", "file": "冰皇/38.png", "src": "2dd4ad35801e.webp"}, {"id": "39", "file": "冰皇/39.png", "src": "f400b79a8093.webp"}, {"id": "40", "file": "冰皇/40.png", "src": "b86b294d2beb.webp"}, {"id": "41", "file": "冰皇/41.png", "src": "839be94b6cc0.webp"}, {"id": "42", "file": "冰皇/42.png", "src": "21f6b85977d6.webp"}, {"id": "43", "file": "冰皇/43.png", "src": "67225634477d.webp"}, {"id": "44", "file": "冰皇/44.png", "src": "519fd221a0fb.webp"}, {"id": "45", "file": "冰皇/45.png", "src": "b50a203d98ad.webp"}, {"id": "46", "file": "冰皇/46.png", "src": "350411a05af7.webp"}, {"id": "47", "file": "冰皇/47.png", "src": "654622ba6b3a.webp"}, {"id": "48", "file": "冰皇/48.png", "src": "1387a299473d.webp"}, {"id": "49", "file": "冰皇/49.png", "src": "d5b9b24000cd.webp"}, {"id": "50", "file": "冰皇/50.png", "src": "df84fee4815e.webp"}, {"id": "51", "file": "冰皇/51.png", "src": "3837f38dd34f.webp"}, {"id": "52", "file": "冰皇/52.png", "src": "a153f4445978.webp"}, {"id": "53", "file": "冰皇/53.png", "src": "597df8aa2117.webp"}, {"id": "54", "file": "冰皇/54.png", "src": "c86efeeed0bf.webp"}, {"id": "55", "file": "冰皇/55.png", "src": "3aa0294e527a.webp"}, {"id": "56", "file": "冰皇/56.png", "src": "c86c10ae812d.webp"}, {"id": "57", "file": "冰皇/57.png", "src": "c0dbf7735e10.webp"}, {"id": "58", "file": "冰皇/58.png", "src": "6781975a6f24.webp"}, {"id": "59", "file": "冰皇/59.png", "src": "1b2bc2e026e8.webp"}, {"id": "60", "file": "冰皇/60.png", "src": "b8d201153f86.webp"}, {"id": "61", "file": "冰皇/61.png", "src": "437bd87a8ba6.webp"}, {"id": "62", "file": "冰皇/62.png", "src": "2690680bc824.webp"}, {"id": "63", "file": "冰皇/63.png", "src": "82a244342e30.webp"}, {"id": "64", "file": "冰皇/64.png", "src": "4373556d3ed7.webp"}, {"id": "65", "file": "冰皇/65.png", "src": "bcdf9c5436b5.webp"}, {"id": "66", "file": "冰皇/66.png", "src": "c1ebdaee8ea0.webp"}, {"id": "67", "file": "冰皇/67.png", "src": "39dec16ae23b.webp"}, {"id": "68", "file": "冰皇/68.png", "src": "3fe15374071a.webp"}, {"id": "69", "file": "冰皇/69.png", "src": "fb721940fd6d.webp"}, {"id": "70", "file": "冰皇/70.png", "src": "b09f227f1295.webp"}, {"id": "71", "file": "冰皇/71.png", "src": "cf988d352b79.webp"}, {"id": "72", "file": "冰皇/72.png", "src": "fadf51226ad8.webp"}, {"id": "73", "file": "冰皇/73.png", "src": "be4c2c4beb22.webp"}, {"id": "74", "file": "冰皇/74.png", "src": "77110320dd99.webp"}, {"id": "75", "file": "冰皇/75.png", "src": "01bfcde500b0.webp"}, {"id": "76", "file": "冰皇/76.png", "src": "0bf748f9e88c.webp"}, {"id": "77", "file": "冰皇/77.png", "src": "b9dd82f2aa3c.webp"}, {"id": "78", "file": "冰皇/78.png", "src": "8d27540362ac.webp"}, {"id": "79", "file": "冰皇/79.png", "src": "2463b28603d0.webp"}, {"id": "80", "file": "冰皇/80.png", "src": "7d9cab99ff4d.webp"}, {"id": "81", "file": "冰皇/81.png", "src": "0ab5d4142a47.webp"}, {"id": "82", "file": "冰皇/82.png", "src": "1b11b0db9f2e.webp"}, {"id": "83", "file": "冰皇/83.png", "src": "1542deb472cf.webp"}, {"id": "84", "file": "冰皇/84.png", "src": "93cb499ed185.webp"}, {"id": "85", "file": "冰皇/85.png", "src": "7fe6682afa8d.webp"}, {"id": "86", "file": "冰皇/86.png", "src": "9bb52889b92f.webp"}, {"id": "87", "file": "冰皇/87.png", "src": "80899133cca1.webp"}, {"id": "88", "file": "冰皇/88.png", "src": "9bea167a0813.webp"}, {"id": "89", "file": "冰皇/89.png", "src": "c850f38c8934.webp"}, {"id": "90", "file": "冰皇/90.png", "src": "7d1bb4231511.webp"}]}, {"name": "桑多涅", "items": [{"id": "01", "file": "桑多涅/01.png", "src": "ceb519d1cdee.webp"}, {"id": "02", "file": "桑多涅/02.png", "src": "c1dd6289c951.webp"}, {"id": "03", "file": "桑多涅/03.png", "src": "2a21ef6eea11.webp"}, {"id": "04", "file": "桑多涅/04.png", "src": "233c52060685.webp"}, {"id": "05", "file": "桑多涅/05.png", "src": "7a823ad45471.webp"}, {"id": "06", "file": "桑多涅/06.png", "src": "011d746ee840.webp"}, {"id": "07", "file": "桑多涅/07.png", "src": "d13ccf02849a.webp"}, {"id": "08", "file": "桑多涅/08.png", "src": "3974c92d3245.webp"}, {"id": "09", "file": "桑多涅/09.png", "src": "44e0078d0719.webp"}, {"id": "10", "file": "桑多涅/10.png", "src": "98359541c252.webp"}, {"id": "11", "file": "桑多涅/11.png", "src": "743cc47613e6.webp"}, {"id": "12", "file": "桑多涅/12.png", "src": "3ba7aa37b51e.webp"}, {"id": "13", "file": "桑多涅/13.png", "src": "e4aeb33f7208.webp"}, {"id": "14", "file": "桑多涅/14.png", "src": "74bf28069596.webp"}, {"id": "15", "file": "桑多涅/15.png", "src": "9c3a0bfd1958.webp"}, {"id": "16", "file": "桑多涅/16.png", "src": "01df6308954c.webp"}, {"id": "17", "file": "桑多涅/17.png", "src": "3552ec2dddbf.webp"}, {"id": "18", "file": "桑多涅/18.png", "src": "7845da64ddb5.webp"}, {"id": "19", "file": "桑多涅/19.png", "src": "ebe267978035.webp"}, {"id": "20", "file": "桑多涅/20.png", "src": "d381b3847dcc.webp"}, {"id": "21", "file": "桑多涅/21.png", "src": "691df5aa4e19.webp"}, {"id": "22", "file": "桑多涅/22.png", "src": "27799d11e955.webp"}, {"id": "23", "file": "桑多涅/23.png", "src": "31fa5b3f5df4.webp"}, {"id": "24", "file": "桑多涅/24.png", "src": "fa5170745342.webp"}, {"id": "25", "file": "桑多涅/25.png", "src": "f99231d481ad.webp"}, {"id": "26", "file": "桑多涅/26.png", "src": "573b50105889.webp"}, {"id": "27", "file": "桑多涅/27.png", "src": "8ed9d914c65b.webp"}, {"id": "28", "file": "桑多涅/28.png", "src": "7021c066fa0a.webp"}, {"id": "29", "file": "桑多涅/29.png", "src": "9bf9a0b70bf8.webp"}, {"id": "30", "file": "桑多涅/30.png", "src": "1c3bca43305a.webp"}, {"id": "31", "file": "桑多涅/31.png", "src": "a99d80d10722.webp"}, {"id": "32", "file": "桑多涅/32.png", "src": "bbc0b1793b86.webp"}, {"id": "33", "file": "桑多涅/33.png", "src": "093ffaa8d592.webp"}, {"id": "34", "file": "桑多涅/34.png", "src": "8d0e94034522.webp"}, {"id": "35", "file": "桑多涅/35.png", "src": "cea001e703d0.webp"}, {"id": "36", "file": "桑多涅/36.png", "src": "c1e34a01395f.webp"}, {"id": "37", "file": "桑多涅/37.png", "src": "b11c19601cd7.webp"}, {"id": "38", "file": "桑多涅/38.png", "src": "ef157180c33d.webp"}, {"id": "39", "file": "桑多涅/39.png", "src": "c587e7fab88a.webp"}, {"id": "40", "file": "桑多涅/40.png", "src": "b71bf380fdb1.webp"}, {"id": "41", "file": "桑多涅/41.png", "src": "a9d8b2ab9685.webp"}, {"id": "42", "file": "桑多涅/42.png", "src": "79ebc2774c2c.webp"}, {"id": "43", "file": "桑多涅/43.png", "src": "81762ccf2d17.webp"}, {"id": "44", "file": "桑多涅/44.png", "src": "24923b27370c.webp"}, {"id": "45", "file": "桑多涅/45.png", "src": "13c74ba0407e.webp"}, {"id": "46", "file": "桑多涅/46.png", "src": "5e0d257547f8.webp"}, {"id": "47", "file": "桑多涅/47.png", "src": "cbad681e67bc.webp"}, {"id": "48", "file": "桑多涅/48.png", "src": "7ebc17e17d24.webp"}, {"id": "49", "file": "桑多涅/49.png", "src": "c3a03b6b542d.webp"}, {"id": "50", "file": "桑多涅/50.png", "src": "f00c2cdc7679.webp"}, {"id": "51", "file": "桑多涅/51.png", "src": "4f0463e6e188.webp"}, {"id": "52", "file": "桑多涅/52.png", "src": "51bae8a6008c.webp"}, {"id": "53", "file": "桑多涅/53.png", "src": "2c17affc6efa.webp"}, {"id": "54", "file": "桑多涅/54.png", "src": "2a72564d7a34.webp"}, {"id": "55", "file": "桑多涅/55.png", "src": "12d57eef6629.webp"}, {"id": "56", "file": "桑多涅/56.png", "src": "f6bc51c4e2e6.webp"}, {"id": "57", "file": "桑多涅/57.png", "src": "8c776c2ad435.webp"}, {"id": "58", "file": "桑多涅/58.png", "src": "7cfb1acdea83.webp"}, {"id": "59", "file": "桑多涅/59.png", "src": "efb20d8b95dc.webp"}, {"id": "60", "file": "桑多涅/60.png", "src": "9a86f19f5218.webp"}, {"id": "61", "file": "桑多涅/61.png", "src": "1922cf66d43c.webp"}, {"id": "62", "file": "桑多涅/62.png", "src": "e1616e1e3ac2.webp"}, {"id": "63", "file": "桑多涅/63.png", "src": "47e7c0cdc75c.webp"}, {"id": "64", "file": "桑多涅/64.png", "src": "64d4ee678b3a.webp"}, {"id": "65", "file": "桑多涅/65.png", "src": "0e9c4ce30c09.webp"}, {"id": "66", "file": "桑多涅/66.png", "src": "1d3fd02334eb.webp"}, {"id": "67", "file": "桑多涅/67.png", "src": "a7e9592cc269.webp"}, {"id": "68", "file": "桑多涅/68.png", "src": "8675b02430fb.webp"}, {"id": "69", "file": "桑多涅/69.png", "src": "3b14a6c58c7e.webp"}, {"id": "70", "file": "桑多涅/70.png", "src": "c5dcf8cc0858.webp"}, {"id": "71", "file": "桑多涅/71.png", "src": "ac82210c20a7.webp"}, {"id": "72", "file": "桑多涅/72.png", "src": "3debb9cb71e8.webp"}, {"id": "73", "file": "桑多涅/73.png", "src": "4fef59c91aec.webp"}, {"id": "74", "file": "桑多涅/74.png", "src": "1c3fd266099d.webp"}, {"id": "75", "file": "桑多涅/75.png", "src": "000dff2e4f7f.webp"}]}, {"name": "沃雅妮莎", "items": [{"id": "01", "file": "沃雅妮莎/01.png", "src": "c54d1daa998c.webp"}, {"id": "02", "file": "沃雅妮莎/02.png", "src": "280f406c9d72.webp"}, {"id": "03", "file": "沃雅妮莎/03.png", "src": "6ff382a15a40.webp"}, {"id": "04", "file": "沃雅妮莎/04.png", "src": "79853a0fc079.webp"}, {"id": "05", "file": "沃雅妮莎/05.png", "src": "7f90accf68f5.webp"}, {"id": "06", "file": "沃雅妮莎/06.png", "src": "19ea1e613d78.webp"}, {"id": "07", "file": "沃雅妮莎/07.png", "src": "b2e1a230c772.webp"}, {"id": "08", "file": "沃雅妮莎/08.png", "src": "ad178517dd9f.webp"}, {"id": "09", "file": "沃雅妮莎/09.png", "src": "dc3f9741d3cc.webp"}, {"id": "10", "file": "沃雅妮莎/10.png", "src": "69f2cd25ae32.webp"}, {"id": "11", "file": "沃雅妮莎/11.png", "src": "0fba8e2e866f.webp"}, {"id": "12", "file": "沃雅妮莎/12.png", "src": "010fb9d7a26a.webp"}, {"id": "13", "file": "沃雅妮莎/13.png", "src": "f04539db18c9.webp"}, {"id": "14", "file": "沃雅妮莎/14.png", "src": "17134b5dc300.webp"}, {"id": "15", "file": "沃雅妮莎/15.png", "src": "a905f682efcb.webp"}, {"id": "16", "file": "沃雅妮莎/16.png", "src": "66ec947c20b6.webp"}, {"id": "17", "file": "沃雅妮莎/17.png", "src": "2bf1001b2507.webp"}, {"id": "18", "file": "沃雅妮莎/18.png", "src": "bacf6fa83c12.webp"}, {"id": "19", "file": "沃雅妮莎/19.png", "src": "d962171dbff1.webp"}, {"id": "20", "file": "沃雅妮莎/20.png", "src": "ad1742cd527f.webp"}, {"id": "21", "file": "沃雅妮莎/21.png", "src": "616bfb011bed.webp"}, {"id": "22", "file": "沃雅妮莎/22.png", "src": "d5284fcfc170.webp"}, {"id": "23", "file": "沃雅妮莎/23.png", "src": "63015c1bcf91.webp"}, {"id": "24", "file": "沃雅妮莎/24.png", "src": "c41e75eccb16.webp"}, {"id": "25", "file": "沃雅妮莎/25.png", "src": "f6d0fb93681e.webp"}, {"id": "26", "file": "沃雅妮莎/26.png", "src": "067024297587.webp"}, {"id": "27", "file": "沃雅妮莎/27.png", "src": "41812b9df8c2.webp"}, {"id": "28", "file": "沃雅妮莎/28.png", "src": "92e47b1a2207.webp"}, {"id": "29", "file": "沃雅妮莎/29.png", "src": "f5f5e9971a5a.webp"}, {"id": "30", "file": "沃雅妮莎/30.png", "src": "bcbe6d9d7fde.webp"}, {"id": "31", "file": "沃雅妮莎/31.png", "src": "1d710044fa58.webp"}, {"id": "32", "file": "沃雅妮莎/32.png", "src": "54cce2917520.webp"}, {"id": "33", "file": "沃雅妮莎/33.png", "src": "4e7acd41b1e5.webp"}, {"id": "34", "file": "沃雅妮莎/34.png", "src": "a6e8e6dad2ad.webp"}, {"id": "35", "file": "沃雅妮莎/35.png", "src": "73b6d2388d0f.webp"}, {"id": "36", "file": "沃雅妮莎/36.png", "src": "400ce30608c7.webp"}, {"id": "37", "file": "沃雅妮莎/37.png", "src": "a51a920fb6c4.webp"}, {"id": "38", "file": "沃雅妮莎/38.png", "src": "6bdb8ea6853d.webp"}, {"id": "39", "file": "沃雅妮莎/39.png", "src": "4d5b371ce9e4.webp"}, {"id": "40", "file": "沃雅妮莎/40.png", "src": "f3ed40d00f3f.webp"}, {"id": "41", "file": "沃雅妮莎/41.png", "src": "de1997b13f77.webp"}, {"id": "42", "file": "沃雅妮莎/42.png", "src": "e3068acb8f92.webp"}, {"id": "43", "file": "沃雅妮莎/43.png", "src": "fe4871ba5704.webp"}, {"id": "44", "file": "沃雅妮莎/44.png", "src": "34b3f8cd37e9.webp"}, {"id": "45", "file": "沃雅妮莎/45.png", "src": "f1d5c9c22feb.webp"}, {"id": "46", "file": "沃雅妮莎/46.png", "src": "31a93d4cfad3.webp"}, {"id": "47", "file": "沃雅妮莎/47.png", "src": "1bcfc0ff984b.webp"}, {"id": "48", "file": "沃雅妮莎/48.png", "src": "1cc735419c56.webp"}, {"id": "49", "file": "沃雅妮莎/49.png", "src": "950197b96860.webp"}, {"id": "50", "file": "沃雅妮莎/50.png", "src": "a0f0659f06c8.webp"}, {"id": "51", "file": "沃雅妮莎/51.png", "src": "061f2e78d945.webp"}, {"id": "52", "file": "沃雅妮莎/52.png", "src": "3f4279dea8d9.webp"}]}, {"name": "申鹤", "items": [{"id": "01", "file": "申鹤/01.png", "src": "9bc4a2d0714c.webp"}, {"id": "02", "file": "申鹤/02.png", "src": "15aebaa44579.webp"}, {"id": "03", "file": "申鹤/03.png", "src": "03af8d5b0e02.webp"}, {"id": "04", "file": "申鹤/04.png", "src": "13f7537faa8a.webp"}, {"id": "05", "file": "申鹤/05.png", "src": "2a452ed04d3f.webp"}, {"id": "06", "file": "申鹤/06.png", "src": "7eac1f0a0a63.webp"}, {"id": "07", "file": "申鹤/07.png", "src": "c2532f4f5f9c.webp"}, {"id": "08", "file": "申鹤/08.png", "src": "915eb3d7ac15.webp"}, {"id": "09", "file": "申鹤/09.png", "src": "33c43a724e16.webp"}, {"id": "10", "file": "申鹤/10.png", "src": "5e34af5986d5.webp"}, {"id": "11", "file": "申鹤/11.png", "src": "359b62f95ee7.webp"}, {"id": "12", "file": "申鹤/12.png", "src": "f48ac262dea0.webp"}, {"id": "13", "file": "申鹤/13.png", "src": "6e0041cc2d13.webp"}, {"id": "14", "file": "申鹤/14.png", "src": "e09b6e0b6f1c.webp"}, {"id": "15", "file": "申鹤/15.png", "src": "42db685aa8b2.webp"}, {"id": "16", "file": "申鹤/16.png", "src": "c8b4665c06c2.webp"}, {"id": "17", "file": "申鹤/17.png", "src": "3a6842228c3d.webp"}, {"id": "18", "file": "申鹤/18.png", "src": "9c5e3c03e46f.webp"}, {"id": "19", "file": "申鹤/19.png", "src": "189adc34cb57.webp"}, {"id": "20", "file": "申鹤/20.png", "src": "68a25971f912.webp"}, {"id": "21", "file": "申鹤/21.png", "src": "2cdb093629fe.webp"}, {"id": "22", "file": "申鹤/22.png", "src": "b0845e02ae13.webp"}, {"id": "23", "file": "申鹤/23.png", "src": "7a2dfdef964e.webp"}, {"id": "24", "file": "申鹤/24.png", "src": "5c36c91bf13f.webp"}, {"id": "25", "file": "申鹤/25.png", "src": "2fad203c7906.webp"}, {"id": "26", "file": "申鹤/26.png", "src": "160f9cc60b34.webp"}, {"id": "27", "file": "申鹤/27.png", "src": "5e1a858eee67.webp"}, {"id": "28", "file": "申鹤/28.png", "src": "4cc23e953c26.webp"}, {"id": "29", "file": "申鹤/29.png", "src": "06e8cab9ccbc.webp"}, {"id": "30", "file": "申鹤/30.png", "src": "bc3505933400.webp"}, {"id": "31", "file": "申鹤/31.png", "src": "4e3802692c89.webp"}, {"id": "32", "file": "申鹤/32.png", "src": "34f029452caa.webp"}, {"id": "33", "file": "申鹤/33.png", "src": "b3184099a815.webp"}, {"id": "34", "file": "申鹤/34.png", "src": "edfb236c68e1.webp"}, {"id": "35", "file": "申鹤/35.png", "src": "25b945977869.webp"}, {"id": "36", "file": "申鹤/36.png", "src": "90fcb622bb28.webp"}, {"id": "37", "file": "申鹤/37.png", "src": "61c43a24f742.webp"}, {"id": "38", "file": "申鹤/38.png", "src": "5233cffbc9ee.webp"}, {"id": "39", "file": "申鹤/39.png", "src": "e6ed5e7e2fc4.webp"}, {"id": "40", "file": "申鹤/40.png", "src": "dedce4189f78.webp"}, {"id": "41", "file": "申鹤/41.png", "src": "21bb050ad0fb.webp"}, {"id": "42", "file": "申鹤/42.png", "src": "ebfad93b3a0b.webp"}, {"id": "43", "file": "申鹤/43.png", "src": "c18ca6ba2eb8.webp"}, {"id": "44", "file": "申鹤/44.png", "src": "418d496aeaff.webp"}, {"id": "45", "file": "申鹤/45.png", "src": "c5fa4cf6a7a9.webp"}]}, {"name": "绫华", "items": [{"id": "01", "file": "绫华/01.png", "src": "67231cfdd911.webp"}, {"id": "02", "file": "绫华/02.png", "src": "b977cb8fffe7.webp"}, {"id": "03", "file": "绫华/03.png", "src": "e0cd7d730ad1.webp"}, {"id": "04", "file": "绫华/04.png", "src": "688f0c482b24.webp"}, {"id": "05", "file": "绫华/05.png", "src": "d6c695a4da12.webp"}, {"id": "06", "file": "绫华/06.png", "src": "9b83a3aecb06.webp"}, {"id": "07", "file": "绫华/07.png", "src": "dfb9bbf69c6d.webp"}, {"id": "08", "file": "绫华/08.png", "src": "baa8bb46081e.webp"}, {"id": "09", "file": "绫华/09.png", "src": "ca666991711a.webp"}, {"id": "10", "file": "绫华/10.png", "src": "f2d3b05657fe.webp"}, {"id": "11", "file": "绫华/11.png", "src": "3a22ce3627c5.webp"}, {"id": "12", "file": "绫华/12.png", "src": "3e0358b559f0.webp"}, {"id": "13", "file": "绫华/13.png", "src": "511d20f25d05.webp"}, {"id": "14", "file": "绫华/14.png", "src": "0f67aef72e9e.webp"}, {"id": "15", "file": "绫华/15.png", "src": "8c6ad81801c6.webp"}, {"id": "16", "file": "绫华/16.png", "src": "3900479ed1d1.webp"}, {"id": "17", "file": "绫华/17.png", "src": "8719a3067cda.webp"}, {"id": "18", "file": "绫华/18.png", "src": "69a8d04683a1.webp"}, {"id": "19", "file": "绫华/19.png", "src": "7ac7de8ceb15.webp"}, {"id": "20", "file": "绫华/20.png", "src": "a2f2a6e61985.webp"}, {"id": "21", "file": "绫华/21.png", "src": "9bc41caaa6aa.webp"}, {"id": "22", "file": "绫华/22.png", "src": "2790a27e9d75.webp"}, {"id": "23", "file": "绫华/23.png", "src": "aafb54743ebf.webp"}, {"id": "24", "file": "绫华/24.png", "src": "0983dd14bce2.webp"}, {"id": "25", "file": "绫华/25.png", "src": "d040695d226e.webp"}, {"id": "26", "file": "绫华/26.png", "src": "7893e7f9186c.webp"}, {"id": "27", "file": "绫华/27.png", "src": "07cd5b35c3b4.webp"}, {"id": "28", "file": "绫华/28.png", "src": "7bf79bc832c8.webp"}, {"id": "29", "file": "绫华/29.png", "src": "2fee204d3206.webp"}, {"id": "30", "file": "绫华/30.png", "src": "4c395ae0eb1d.webp"}, {"id": "31", "file": "绫华/31.png", "src": "97804f7e18f9.webp"}, {"id": "32", "file": "绫华/32.png", "src": "0c8361f4ac85.webp"}, {"id": "33", "file": "绫华/33.png", "src": "0e14c1524dfe.webp"}, {"id": "34", "file": "绫华/34.png", "src": "2f8e695613e6.webp"}, {"id": "35", "file": "绫华/35.png", "src": "d0abaf421887.webp"}, {"id": "36", "file": "绫华/36.png", "src": "340df5fdb6de.webp"}, {"id": "37", "file": "绫华/37.png", "src": "c9563c6a3296.webp"}, {"id": "38", "file": "绫华/38.png", "src": "87dc3013107a.webp"}, {"id": "39", "file": "绫华/39.png", "src": "1d7e7af53880.webp"}, {"id": "40", "file": "绫华/40.png", "src": "033407c3b2ad.webp"}, {"id": "41", "file": "绫华/41.png", "src": "123f917dd300.webp"}, {"id": "42", "file": "绫华/42.png", "src": "8e9800b3ec5f.webp"}, {"id": "43", "file": "绫华/43.png", "src": "59eddc68b12c.webp"}, {"id": "44", "file": "绫华/44.png", "src": "1c75fc93c4fd.webp"}, {"id": "45", "file": "绫华/45.png", "src": "a1f7d027a812.webp"}, {"id": "46", "file": "绫华/46.png", "src": "4d4c03ede912.webp"}, {"id": "47", "file": "绫华/47.png", "src": "82acc08db9a2.webp"}, {"id": "48", "file": "绫华/48.png", "src": "baaf6dcb2cac.webp"}, {"id": "49", "file": "绫华/49.png", "src": "f56ea64e5a1e.webp"}, {"id": "50", "file": "绫华/50.png", "src": "4a3418af8499.webp"}, {"id": "51", "file": "绫华/51.png", "src": "9254efb0dfab.webp"}, {"id": "52", "file": "绫华/52.png", "src": "26439c08a563.webp"}, {"id": "53", "file": "绫华/53.png", "src": "5d41aae2d690.webp"}]}, {"name": "胡桃", "items": [{"id": "01", "file": "胡桃/01.png", "src": "9224177848ad.webp"}, {"id": "02", "file": "胡桃/02.png", "src": "a5b9c4abf98e.webp"}, {"id": "03", "file": "胡桃/03.png", "src": "fd7f73801536.webp"}, {"id": "04", "file": "胡桃/04.png", "src": "5409211a0288.webp"}, {"id": "05", "file": "胡桃/05.png", "src": "32747a754eec.webp"}, {"id": "06", "file": "胡桃/06.png", "src": "b0a5dd5693db.webp"}, {"id": "07", "file": "胡桃/07.png", "src": "34b9a7ef50b2.webp"}, {"id": "08", "file": "胡桃/08.png", "src": "1bc9afb49694.webp"}, {"id": "09", "file": "胡桃/09.png", "src": "84eef18dec4f.webp"}, {"id": "10", "file": "胡桃/10.png", "src": "81108065a52e.webp"}, {"id": "11", "file": "胡桃/11.png", "src": "0a1fddffccc5.webp"}, {"id": "12", "file": "胡桃/12.png", "src": "9f5dba85c743.webp"}, {"id": "13", "file": "胡桃/13.png", "src": "46d5c201f10a.webp"}, {"id": "14", "file": "胡桃/14.png", "src": "1c850a1df09f.webp"}, {"id": "15", "file": "胡桃/15.png", "src": "26f36299717a.webp"}, {"id": "16", "file": "胡桃/16.png", "src": "aeb33d977baa.webp"}, {"id": "17", "file": "胡桃/17.png", "src": "8b079c6d1111.webp"}, {"id": "18", "file": "胡桃/18.png", "src": "768fb6d9f3bc.webp"}, {"id": "19", "file": "胡桃/19.png", "src": "e3d2c545af06.webp"}, {"id": "20", "file": "胡桃/20.png", "src": "e556e5029d74.webp"}, {"id": "21", "file": "胡桃/21.png", "src": "da379352adb7.webp"}, {"id": "22", "file": "胡桃/22.png", "src": "cee2bc3d4668.webp"}, {"id": "23", "file": "胡桃/23.png", "src": "f0dced966938.webp"}, {"id": "24", "file": "胡桃/24.png", "src": "7a119e6ad032.webp"}, {"id": "25", "file": "胡桃/25.png", "src": "ee7214077833.webp"}, {"id": "26", "file": "胡桃/26.png", "src": "e52d4f230cf5.webp"}, {"id": "27", "file": "胡桃/27.png", "src": "cacdf6503c58.webp"}, {"id": "28", "file": "胡桃/28.png", "src": "71e511febb69.webp"}, {"id": "29", "file": "胡桃/29.png", "src": "422c8063580a.webp"}, {"id": "30", "file": "胡桃/30.png", "src": "dbd13fc8b57d.webp"}, {"id": "31", "file": "胡桃/31.png", "src": "1114a426b938.webp"}, {"id": "32", "file": "胡桃/32.png", "src": "26f62b16f6e8.webp"}, {"id": "33", "file": "胡桃/33.png", "src": "0916c20903e9.webp"}, {"id": "34", "file": "胡桃/34.png", "src": "b071f21e6b12.webp"}, {"id": "35", "file": "胡桃/35.png", "src": "68a399a84751.webp"}, {"id": "36", "file": "胡桃/36.png", "src": "b010d9c675f8.webp"}, {"id": "37", "file": "胡桃/37.png", "src": "191789001b3d.webp"}, {"id": "38", "file": "胡桃/38.png", "src": "819e649ed215.webp"}, {"id": "39", "file": "胡桃/39.png", "src": "77d313cd2be5.webp"}, {"id": "40", "file": "胡桃/40.png", "src": "3d91c41dfb6d.webp"}, {"id": "41", "file": "胡桃/41.png", "src": "74085d3bc5e0.webp"}, {"id": "42", "file": "胡桃/42.png", "src": "f4a3a34dfeab.webp"}, {"id": "43", "file": "胡桃/43.png", "src": "528690f3be53.webp"}, {"id": "44", "file": "胡桃/44.png", "src": "e9acebaece14.webp"}, {"id": "45", "file": "胡桃/45.png", "src": "2967c2eabb43.webp"}, {"id": "46", "file": "胡桃/46.png", "src": "ee97ef432575.webp"}, {"id": "47", "file": "胡桃/47.png", "src": "a4b698c02285.webp"}, {"id": "48", "file": "胡桃/48.png", "src": "8b693cbbedcf.webp"}]}, {"name": "芙芙", "items": [{"id": "01", "file": "芙芙/01.png", "src": "c3a76e324684.webp"}, {"id": "02", "file": "芙芙/02.png", "src": "d62a846a9e40.webp"}, {"id": "03", "file": "芙芙/03.png", "src": "bc989c00240f.webp"}, {"id": "04", "file": "芙芙/04.png", "src": "c9e6c346945d.webp"}, {"id": "05", "file": "芙芙/05.png", "src": "661b7d918b75.webp"}, {"id": "06", "file": "芙芙/06.png", "src": "41b21281d874.webp"}, {"id": "07", "file": "芙芙/07.png", "src": "2fe01abf669f.webp"}, {"id": "08", "file": "芙芙/08.png", "src": "3c87c9242d9b.webp"}, {"id": "09", "file": "芙芙/09.png", "src": "c66af593e4c9.webp"}, {"id": "10", "file": "芙芙/10.png", "src": "5b770be3dc6d.webp"}, {"id": "11", "file": "芙芙/11.png", "src": "3493aa0db5f6.webp"}, {"id": "12", "file": "芙芙/12.png", "src": "e3532f904ec4.webp"}, {"id": "13", "file": "芙芙/13.png", "src": "aeee0b2356ab.webp"}, {"id": "14", "file": "芙芙/14.png", "src": "7fbc3b22afbb.webp"}, {"id": "15", "file": "芙芙/15.png", "src": "7aa215554d15.webp"}, {"id": "16", "file": "芙芙/16.png", "src": "cebd252a8b29.webp"}, {"id": "17", "file": "芙芙/17.png", "src": "a63aee137087.webp"}, {"id": "18", "file": "芙芙/18.png", "src": "64bf900f885b.webp"}, {"id": "19", "file": "芙芙/19.png", "src": "3a177849acfc.webp"}, {"id": "20", "file": "芙芙/20.png", "src": "9612f1bd7e0d.webp"}, {"id": "21", "file": "芙芙/21.png", "src": "31ccc54a5fc1.webp"}, {"id": "22", "file": "芙芙/22.png", "src": "ea426db03af4.webp"}, {"id": "23", "file": "芙芙/23.png", "src": "ae199debfd90.webp"}, {"id": "24", "file": "芙芙/24.png", "src": "40b07c06462e.webp"}, {"id": "25", "file": "芙芙/25.png", "src": "ff149ec501e5.webp"}, {"id": "26", "file": "芙芙/26.png", "src": "f44c9f21b14c.webp"}, {"id": "27", "file": "芙芙/27.png", "src": "114c153aaf14.webp"}, {"id": "28", "file": "芙芙/28.png", "src": "5c82288c72e5.webp"}, {"id": "29", "file": "芙芙/29.png", "src": "c096b4bef4f7.webp"}, {"id": "30", "file": "芙芙/30.png", "src": "25dc77d380f9.webp"}, {"id": "31", "file": "芙芙/31.png", "src": "10547d4efb82.webp"}, {"id": "32", "file": "芙芙/32.png", "src": "e6918f37694a.webp"}, {"id": "33", "file": "芙芙/33.png", "src": "83e7729435f5.webp"}, {"id": "34", "file": "芙芙/34.png", "src": "b566ddfa1562.webp"}, {"id": "35", "file": "芙芙/35.png", "src": "8292bf01c027.webp"}, {"id": "36", "file": "芙芙/36.png", "src": "47265377e3df.webp"}, {"id": "37", "file": "芙芙/37.png", "src": "68abb4c5a635.webp"}, {"id": "38", "file": "芙芙/38.png", "src": "69ec8cae5867.webp"}, {"id": "39", "file": "芙芙/39.png", "src": "2670ac53ebcf.webp"}, {"id": "40", "file": "芙芙/40.png", "src": "4d2b767ade4b.webp"}, {"id": "41", "file": "芙芙/41.png", "src": "c37b058c8048.webp"}, {"id": "42", "file": "芙芙/42.png", "src": "61bfba8238d3.webp"}, {"id": "43", "file": "芙芙/43.png", "src": "834a35330bf0.webp"}, {"id": "44", "file": "芙芙/44.png", "src": "8ef5d6625319.webp"}, {"id": "45", "file": "芙芙/45.png", "src": "fcf773e4b33d.webp"}, {"id": "46", "file": "芙芙/46.png", "src": "1e3e8a623d14.webp"}, {"id": "47", "file": "芙芙/47.png", "src": "4435e4cf753a.webp"}, {"id": "48", "file": "芙芙/48.png", "src": "6da11a595afd.webp"}, {"id": "49", "file": "芙芙/49.png", "src": "7b5c06047c67.webp"}, {"id": "50", "file": "芙芙/50.png", "src": "80ab0f701203.webp"}, {"id": "51", "file": "芙芙/51.png", "src": "3e206869b405.webp"}, {"id": "52", "file": "芙芙/52.png", "src": "807c3060cf70.webp"}, {"id": "53", "file": "芙芙/53.png", "src": "98a3c9df8629.webp"}]}, {"name": "茜特菈莉", "items": [{"id": "01", "file": "茜特菈莉/01.png", "src": "866bf57851d0.webp"}, {"id": "02", "file": "茜特菈莉/02.png", "src": "8dc384bd5f40.webp"}, {"id": "03", "file": "茜特菈莉/03.png", "src": "6cdf35426698.webp"}, {"id": "04", "file": "茜特菈莉/04.png", "src": "24b22eebcdfc.webp"}, {"id": "05", "file": "茜特菈莉/05.png", "src": "0ed1e02b26c6.webp"}, {"id": "06", "file": "茜特菈莉/06.png", "src": "fa3a14af6668.webp"}, {"id": "07", "file": "茜特菈莉/07.png", "src": "15cb17779a9b.webp"}, {"id": "08", "file": "茜特菈莉/08.png", "src": "67409a82deb5.webp"}, {"id": "09", "file": "茜特菈莉/09.png", "src": "97c067205cc1.webp"}, {"id": "10", "file": "茜特菈莉/10.png", "src": "b2b7c56264ac.webp"}, {"id": "11", "file": "茜特菈莉/11.png", "src": "3acf4188aa82.webp"}, {"id": "12", "file": "茜特菈莉/12.png", "src": "708e65a08afb.webp"}, {"id": "13", "file": "茜特菈莉/13.png", "src": "4536d896d541.webp"}, {"id": "14", "file": "茜特菈莉/14.png", "src": "d46c2e694856.webp"}, {"id": "15", "file": "茜特菈莉/15.png", "src": "a350b711d36c.webp"}, {"id": "16", "file": "茜特菈莉/16.png", "src": "3562c011381b.webp"}, {"id": "17", "file": "茜特菈莉/17.png", "src": "230411b2d573.webp"}, {"id": "18", "file": "茜特菈莉/18.png", "src": "df4aae54f4e4.webp"}, {"id": "19", "file": "茜特菈莉/19.png", "src": "845eade87eea.webp"}, {"id": "20", "file": "茜特菈莉/20.png", "src": "486dcf9621f6.webp"}, {"id": "21", "file": "茜特菈莉/21.png", "src": "21fbe63cc5bd.webp"}, {"id": "22", "file": "茜特菈莉/22.png", "src": "065b4b49b7df.webp"}, {"id": "23", "file": "茜特菈莉/23.png", "src": "a95a65eea1da.webp"}, {"id": "24", "file": "茜特菈莉/24.png", "src": "5380d3b37650.webp"}, {"id": "25", "file": "茜特菈莉/25.png", "src": "672daf0c2d00.webp"}, {"id": "26", "file": "茜特菈莉/26.png", "src": "b9eefd19bd9e.webp"}, {"id": "27", "file": "茜特菈莉/27.png", "src": "914a59824419.webp"}, {"id": "28", "file": "茜特菈莉/28.png", "src": "40084228d716.webp"}, {"id": "29", "file": "茜特菈莉/29.png", "src": "eaa2c3eb4cbe.webp"}, {"id": "30", "file": "茜特菈莉/30.png", "src": "72200f2892b2.webp"}, {"id": "31", "file": "茜特菈莉/31.png", "src": "4117ac536ed7.webp"}, {"id": "32", "file": "茜特菈莉/32.png", "src": "cf2a7f2c5d20.webp"}, {"id": "33", "file": "茜特菈莉/33.png", "src": "2589cfe89c3e.webp"}, {"id": "34", "file": "茜特菈莉/34.png", "src": "a970b40eb3e1.webp"}, {"id": "35", "file": "茜特菈莉/35.png", "src": "a85276d4f75a.webp"}, {"id": "36", "file": "茜特菈莉/36.png", "src": "9169295bc8a2.webp"}, {"id": "37", "file": "茜特菈莉/37.png", "src": "c288c86e5b65.webp"}, {"id": "38", "file": "茜特菈莉/38.png", "src": "f3944913ca40.webp"}, {"id": "39", "file": "茜特菈莉/39.png", "src": "6f74c554ddc0.webp"}, {"id": "40", "file": "茜特菈莉/40.png", "src": "a9123ad5b4ae.webp"}, {"id": "41", "file": "茜特菈莉/41.png", "src": "b1e3577a4247.webp"}, {"id": "42", "file": "茜特菈莉/42.png", "src": "2711e5f9482e.webp"}, {"id": "43", "file": "茜特菈莉/43.png", "src": "7931e6dd5a78.webp"}, {"id": "44", "file": "茜特菈莉/44.png", "src": "04ce3e20f05b.webp"}, {"id": "45", "file": "茜特菈莉/45.png", "src": "ddaab6675a17.webp"}, {"id": "46", "file": "茜特菈莉/46.png", "src": "bda692fad6ce.webp"}, {"id": "47", "file": "茜特菈莉/47.png", "src": "ecc7aa1dc7ef.webp"}, {"id": "48", "file": "茜特菈莉/48.png", "src": "c3ba0c82ba97.webp"}, {"id": "49", "file": "茜特菈莉/49.png", "src": "49a135ef4cbd.webp"}, {"id": "50", "file": "茜特菈莉/50.png", "src": "82a992e10503.webp"}, {"id": "51", "file": "茜特菈莉/51.png", "src": "b249aada0253.webp"}, {"id": "52", "file": "茜特菈莉/52.png", "src": "5562f2109f95.webp"}, {"id": "53", "file": "茜特菈莉/53.png", "src": "8d9ed48acb65.webp"}, {"id": "54", "file": "茜特菈莉/54.png", "src": "c96cb39d013b.webp"}, {"id": "55", "file": "茜特菈莉/55.png", "src": "55259cd16f7d.webp"}, {"id": "56", "file": "茜特菈莉/56.png", "src": "bc13ce4e4658.webp"}, {"id": "57", "file": "茜特菈莉/57.png", "src": "4f55deee2f66.webp"}, {"id": "58", "file": "茜特菈莉/58.png", "src": "ba0a0236c41b.webp"}, {"id": "59", "file": "茜特菈莉/59.png", "src": "eaf3abd848a9.webp"}, {"id": "60", "file": "茜特菈莉/60.png", "src": "6aa4c9b1db19.webp"}, {"id": "61", "file": "茜特菈莉/61.png", "src": "a400a00d3847.webp"}, {"id": "62", "file": "茜特菈莉/62.png", "src": "fc15674908f1.webp"}, {"id": "63", "file": "茜特菈莉/63.png", "src": "a51bf024997c.webp"}, {"id": "64", "file": "茜特菈莉/64.png", "src": "f3d086d0591a.webp"}, {"id": "65", "file": "茜特菈莉/65.png", "src": "334775b23b12.webp"}, {"id": "66", "file": "茜特菈莉/66.png", "src": "686d78c63fd8.webp"}, {"id": "67", "file": "茜特菈莉/67.png", "src": "b5d4e15ae03a.webp"}, {"id": "68", "file": "茜特菈莉/68.png", "src": "d9233ae52cf5.webp"}, {"id": "69", "file": "茜特菈莉/69.png", "src": "38618ce1bcbf.webp"}, {"id": "70", "file": "茜特菈莉/70.png", "src": "05b69ee09999.webp"}, {"id": "71", "file": "茜特菈莉/71.png", "src": "7f617264a60c.webp"}, {"id": "72", "file": "茜特菈莉/72.png", "src": "b7d1a49fe5c8.webp"}, {"id": "73", "file": "茜特菈莉/73.png", "src": "091b8c849160.webp"}, {"id": "74", "file": "茜特菈莉/74.png", "src": "f55e8a11e99e.webp"}, {"id": "75", "file": "茜特菈莉/75.png", "src": "52cce0c7b48d.webp"}, {"id": "76", "file": "茜特菈莉/76.png", "src": "29e2184cbdc5.webp"}, {"id": "77", "file": "茜特菈莉/77.png", "src": "294082d20d33.webp"}, {"id": "78", "file": "茜特菈莉/78.png", "src": "db0037a142f1.webp"}, {"id": "79", "file": "茜特菈莉/79.png", "src": "7d22e57d4c6a.webp"}, {"id": "80", "file": "茜特菈莉/80.png", "src": "fe20bc027e3c.webp"}, {"id": "81", "file": "茜特菈莉/81.png", "src": "e0ef919175b3.webp"}]}, {"name": "雷神", "items": [{"id": "01", "file": "雷神/01.png", "src": "1c5f29d5839e.webp"}, {"id": "02", "file": "雷神/02.png", "src": "7bed75222e8c.webp"}, {"id": "03", "file": "雷神/03.png", "src": "a24b5b0e7f08.webp"}, {"id": "04", "file": "雷神/04.png", "src": "2c7a674580f6.webp"}, {"id": "05", "file": "雷神/05.png", "src": "24160f13da35.webp"}, {"id": "06", "file": "雷神/06.png", "src": "022c3e167d60.webp"}, {"id": "07", "file": "雷神/07.png", "src": "feeba2232bf3.webp"}, {"id": "08", "file": "雷神/08.png", "src": "7a4a89a2832e.webp"}, {"id": "09", "file": "雷神/09.png", "src": "526b15bdef5d.webp"}, {"id": "10", "file": "雷神/10.png", "src": "273c56fbf7e2.webp"}, {"id": "11", "file": "雷神/11.png", "src": "73de4244d7dd.webp"}, {"id": "12", "file": "雷神/12.png", "src": "345fad01ae59.webp"}, {"id": "13", "file": "雷神/13.png", "src": "a800ef3359c8.webp"}, {"id": "14", "file": "雷神/14.png", "src": "19f4af17c2c4.webp"}, {"id": "15", "file": "雷神/15.png", "src": "85de5022ab46.webp"}, {"id": "16", "file": "雷神/16.png", "src": "433832b41bb3.webp"}, {"id": "17", "file": "雷神/17.png", "src": "d8637b4c9cf2.webp"}, {"id": "18", "file": "雷神/18.png", "src": "d0302403d46b.webp"}, {"id": "19", "file": "雷神/19.png", "src": "2ca8f00cf2e8.webp"}, {"id": "20", "file": "雷神/20.png", "src": "ea5ecc429fda.webp"}, {"id": "21", "file": "雷神/21.png", "src": "205d60313ba7.webp"}, {"id": "22", "file": "雷神/22.png", "src": "e348aaf50278.webp"}, {"id": "23", "file": "雷神/23.png", "src": "ca553f923941.webp"}, {"id": "24", "file": "雷神/24.png", "src": "1a24dac7afd4.webp"}, {"id": "25", "file": "雷神/25.png", "src": "4e3041e89e40.webp"}, {"id": "26", "file": "雷神/26.png", "src": "5c7ad802931f.webp"}, {"id": "27", "file": "雷神/27.png", "src": "adfdaec6002f.webp"}, {"id": "28", "file": "雷神/28.png", "src": "7353f4923e14.webp"}, {"id": "29", "file": "雷神/29.png", "src": "639a33a10928.webp"}, {"id": "30", "file": "雷神/30.png", "src": "96ed44e56f7c.webp"}, {"id": "31", "file": "雷神/31.png", "src": "b6b8b41a3539.webp"}, {"id": "32", "file": "雷神/32.png", "src": "a67ae2527045.webp"}, {"id": "33", "file": "雷神/33.png", "src": "5cdb20954614.webp"}, {"id": "34", "file": "雷神/34.png", "src": "31efd5f3de40.webp"}, {"id": "35", "file": "雷神/35.png", "src": "bd4fde2097a9.webp"}, {"id": "36", "file": "雷神/36.png", "src": "ac3a1f1a320d.webp"}, {"id": "37", "file": "雷神/37.png", "src": "2bf97a64078f.webp"}, {"id": "38", "file": "雷神/38.png", "src": "4cbe885d726e.webp"}, {"id": "39", "file": "雷神/39.png", "src": "33f8b9b4ab64.webp"}, {"id": "40", "file": "雷神/40.png", "src": "86af640b1fac.webp"}, {"id": "41", "file": "雷神/41.png", "src": "1f6649f1d807.webp"}, {"id": "42", "file": "雷神/42.png", "src": "5c47d142307f.webp"}, {"id": "43", "file": "雷神/43.png", "src": "4bcfd0b5fb30.webp"}, {"id": "44", "file": "雷神/44.png", "src": "fc36bae9ce3d.webp"}, {"id": "45", "file": "雷神/45.png", "src": "c8dab3a0ed7f.webp"}, {"id": "46", "file": "雷神/46.png", "src": "fd826046f01f.webp"}, {"id": "47", "file": "雷神/47.png", "src": "14d36aabfe5d.webp"}, {"id": "48", "file": "雷神/48.png", "src": "b873a76c5c58.webp"}, {"id": "49", "file": "雷神/49.png", "src": "c4b62a1ef734.webp"}, {"id": "50", "file": "雷神/50.png", "src": "0303f4f54027.webp"}, {"id": "51", "file": "雷神/51.png", "src": "a2a4b22e7ed1.webp"}, {"id": "52", "file": "雷神/52.png", "src": "20d23aba9577.webp"}, {"id": "53", "file": "雷神/53.png", "src": "1fa6a1fa83f6.webp"}, {"id": "54", "file": "雷神/54.png", "src": "fbaf1c958283.webp"}, {"id": "55", "file": "雷神/55.png", "src": "8967e6676381.webp"}, {"id": "56", "file": "雷神/56.png", "src": "7af19d60120e.webp"}, {"id": "57", "file": "雷神/57.png", "src": "42821a690474.webp"}, {"id": "58", "file": "雷神/58.png", "src": "9525a448c6a7.webp"}, {"id": "59", "file": "雷神/59.png", "src": "02d5f1d85509.webp"}, {"id": "60", "file": "雷神/60.png", "src": "171321d74ea7.webp"}, {"id": "61", "file": "雷神/61.png", "src": "897ee70fead5.webp"}, {"id": "62", "file": "雷神/62.png", "src": "2826e9f4a2b4.webp"}, {"id": "63", "file": "雷神/63.png", "src": "364523cf7893.webp"}, {"id": "64", "file": "雷神/64.png", "src": "8130714126b9.webp"}, {"id": "65", "file": "雷神/65.png", "src": "c250f6c75782.webp"}, {"id": "66", "file": "雷神/66.png", "src": "182412f855c0.webp"}, {"id": "67", "file": "雷神/67.png", "src": "aa19feac15cc.webp"}]}];
+/* 提交地址用 base64 存,挡随手看源码 */
+const HOOK = (function () {
+  try { return "aHR0cHM6Ly9vcGVuLmZlaXNodS5jbi9vcGVuLWFwaXMvYm90L3YyL2hvb2svOGY4NWY2MDUtNzc3ZS00Y2VlLWI1MDYtNzE3ODE2NmIwN2Nh" ? atob("aHR0cHM6Ly9vcGVuLmZlaXNodS5jbi9vcGVuLWFwaXMvYm90L3YyL2hvb2svOGY4NWY2MDUtNzc3ZS00Y2VlLWI1MDYtNzE3ODE2NmIwN2Nh") : ''; } catch (e) { return ''; }
+})();
+const IMG_BASE = "https://pickpage-1446891496.cos.ap-shanghai.myqcloud.com/third-batch/imgs/";
+const CLIENT = "\u7b2c\u4e09\u6279";
+const picked = new Set();
+const notes = {};
+const $ = s => document.querySelector(s);
+
+/* ---------- 渲染 ---------- */
+function build() {
+  // 图片在外部域名时,页面里只存文件名,这里补全前缀(省 30% 体积)
+  if (IMG_BASE) {
+    DATA.forEach(g => g.items.forEach(it => {
+      if (it.src.indexOf('data:') !== 0 && !/^https?:/.test(it.src)) it.src = IMG_BASE + it.src;
+    }));
+  }
+  const wrap = $('#wrap');
+  wrap.innerHTML = '';
+  let total = 0;
+  DATA.forEach(g => {
+    const sec = document.createElement('section');
+    sec.className = 'sec';
+    sec.dataset.name = g.name;
+    const h = document.createElement('h2');
+    h.innerHTML = '<span>' + esc(g.name) + '</span><span class="n">' + g.items.length + ' 张</span>';
+    sec.appendChild(h);
+    const grid = document.createElement('div');
+    grid.className = 'grid';
+    g.items.forEach(it => {
+      total++;
+      const c = document.createElement('div');
+      c.className = 'card';
+      c.dataset.id = it.id;
+      // data: 内嵌(单文件版)直接上背景；相对路径(链接版)走 data-bg，进视口才加载
+      const lazy = it.src.indexOf('data:') !== 0;
+      c.innerHTML =
+        '<div class="thumb"' + (lazy
+            ? ' data-bg="' + it.src + '"'
+            : ' style="background-image:url(\'' + it.src + '\')"') + '></div>' +
+        '<div class="shield"></div>' +
+        '<div class="num">' + it.id + '</div>' +
+        '<div class="tick">✓</div>' +
+        '<button class="zoom" type="button" title="放大看">⤢</button>' +
+        '<input class="note" placeholder="备注（可选）" maxlength="80">';
+      c.addEventListener('click', e => {
+        if (e.target.classList.contains('note')) return;
+        if (e.target.classList.contains('zoom')) { openLb(it); return; }
+        toggle(c, it.id);
+      });
+      const n = c.querySelector('.note');
+      n.addEventListener('input', () => { notes[it.id] = n.value; });
+      n.addEventListener('click', e => e.stopPropagation());
+      // 手机上弹键盘会遮住输入框，聚焦后把它滚到屏幕中间
+      n.addEventListener('focus', () => setTimeout(
+        () => n.scrollIntoView({ block: 'center', behavior: 'smooth' }), 300));
+      grid.appendChild(c);
+    });
+    sec.appendChild(grid);
+    wrap.appendChild(sec);
+  });
+  $('#tot') && ($('#tot').textContent = total);
+  lazyLoad();
+  update();
+}
+
+/* 链接版：图片拆成独立文件，翻到哪张才下哪张，首屏不用等全部 */
+function lazyLoad() {
+  const nodes = document.querySelectorAll('.thumb[data-bg]');
+  if (!nodes.length) return;
+  if (!('IntersectionObserver' in window)) {
+    nodes.forEach(t => { t.style.backgroundImage = "url('" + t.dataset.bg + "')"; t.removeAttribute('data-bg'); });
+    return;
+  }
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      const t = e.target, bg = t.dataset.bg;
+      if (bg) { t.style.backgroundImage = "url('" + bg + "')"; t.removeAttribute('data-bg'); }
+      io.unobserve(t);
+    });
+  }, { rootMargin: '150px' });
+  nodes.forEach(t => io.observe(t));
+}
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+function toggle(card, id) {
+  if (picked.has(id)) { picked.delete(id); card.classList.remove('on'); }
+  else { picked.add(id); card.classList.add('on'); }
+  const n = card.querySelector('.note');
+  if (!picked.has(id) && !n.value) n.blur();
+  update();
+}
+
+function update() {
+  $('#sel').textContent = picked.size;
+  $('#btnCopy').disabled = picked.size === 0;
+  if (HOOK) $('#btnSubmit').disabled = picked.size === 0;
+}
+
+/* ---------- 放大 ---------- */
+function openLb(it) {
+  $('#lbimg').style.backgroundImage = "url('" + it.src + "')";
+  $('#lbcap').textContent = it.id;
+  $('#lb').classList.add('on');
+}
+$('#lb').addEventListener('click', () => $('#lb').classList.remove('on'));
+
+/* ---------- 导出 ---------- */
+function lines() {
+  const out = [];
+  DATA.forEach(g => {
+    const rows = g.items.filter(it => picked.has(it.id));
+    if (!rows.length) return;
+    rows.forEach(it => {
+      const note = (notes[it.id] || '').replace(/[\r\n,]+/g, ' ').trim();
+      out.push({ name: g.name, id: it.id, file: it.file, note });
+    });
+  });
+  return out;
+}
+
+function stamp() {
+  const d = new Date(), p = n => String(n).padStart(2, '0');
+  return d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '_' + p(d.getHours()) + p(d.getMinutes());
+}
+
+$('#btnCopy').addEventListener('click', () => {
+  const rows = lines();
+  if (!rows.length) return;
+  const txt = rows.map(r => r.name + ' / ' + r.id + ' / ' + r.file + (r.note ? ' / ' + r.note : '')).join('\n');
+  copyText(txt);
+});
+
+/* ---------- 提交给画师 ----------
+   fetch 用 no-cors + text/plain：这是「简单请求」，不触发预检，
+   微信内置浏览器 / file:// 下也能把消息打到飞书群机器人。
+   代价是响应读不到，所以不能 100%% 确认送达，提示语留了后路。 */
+if (HOOK) {
+  $('#btnSubmit').style.display = '';
+  $('#btnSubmit').addEventListener('click', () => {
+    const rows = lines();
+    if (!rows.length) { toast('还没选图'); return; }
+    const byGroup = {};
+    rows.forEach(r => { (byGroup[r.name] = byGroup[r.name] || []).push(r); });
+    // 第一行是飞书机器人的关键词校验标记，必须与机器人「自定义关键词」里的那一行完全一致
+    let text = 'PICKSUBMIT\n【选图提交】' + (CLIENT ? CLIENT + ' · ' : '') + '共 ' + rows.length + ' 张\n';
+    Object.keys(byGroup).forEach(k => {
+      text += '\n' + k + '（' + byGroup[k].length + '）\n';
+      byGroup[k].forEach(r => {
+        text += '  ' + r.id + (r.note ? '　备注：' + r.note : '') + '\n';
+      });
+    });
+    const btn = $('#btnSubmit');
+    btn.disabled = true;
+    btn.textContent = '提交中…';
+    const done = () => {
+      btn.textContent = '已提交 ✓';
+      toast('已提交，画师马上收到');
+      setTimeout(() => { btn.textContent = '提交给画师'; btn.disabled = picked.size === 0; }, 4000);
+    };
+    fetch(HOOK, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain' },
+      body: JSON.stringify({ msg_type: 'text', content: { text: text } })
+    }).then(done).catch(() => {
+      btn.disabled = false;
+      btn.textContent = '提交给画师';
+      toast('提交没成功，请改用「复制清单」发我');
+    });
+  });
+}
+
+function csvCell(v) {
+  v = String(v == null ? '' : v);
+  return /[",\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+}
+
+function download(text, name, mime) {
+  const blob = new Blob([text], { type: mime });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2500);
+}
+
+function copyText(t) {
+  const done = () => toast('清单已复制，粘贴发我即可');
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(t).then(done).catch(() => fallback());
+  } else fallback();
+  function fallback() {
+    const ta = document.createElement('textarea');
+    ta.value = t;
+    ta.style.cssText = 'position:fixed;left:-9999px;top:0';
+    document.body.appendChild(ta);
+    ta.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    ta.remove();
+    if (ok) done();
+    else showCopyBox(t);   // 最后兜底：长按手动复制，手机上 100% 可行
+  }
+}
+
+/* 复制兜底：file:// 或老浏览器里 execCommand 也会失败，
+   弹一个只读文本框让客户长按全选复制 —— 这条路径在任何手机浏览器都通 */
+function showCopyBox(t) {
+  let m = document.getElementById('copybox');
+  if (!m) {
+    m = document.createElement('div');
+    m.id = 'copybox';
+    m.style.cssText = 'position:fixed;inset:0;z-index:400;background:rgba(14,16,19,.88);' +
+      'display:flex;align-items:center;justify-content:center;padding:20px';
+    m.innerHTML =
+      '<div style="background:#fff;border-radius:12px;padding:16px;width:100%;max-width:520px">' +
+        '<div style="font-size:13px;color:#333;margin-bottom:10px;line-height:1.5">' +
+          '长按下面文字全选 → 复制 → 发给我即可</div>' +
+        '<textarea id="copyta" readonly style="width:100%;height:210px;font-size:12px;' +
+          'font-family:ui-monospace,Consolas,monospace;border:1px solid #dcdfe3;border-radius:8px;' +
+          'padding:9px;resize:vertical;background:#fafbfc;color:#24272c;' +
+          '-webkit-user-select:text;user-select:text"></textarea>' +
+        '<button class="btn" id="copyclose" style="width:100%;margin-top:12px;padding:11px">关掉</button>' +
+      '</div>';
+    document.body.appendChild(m);
+    m.addEventListener('click', e => { if (e.target === m) m.remove(); });
+    m.querySelector('#copyclose').onclick = () => m.remove();
+  }
+  document.body.appendChild(m);
+  const ta = m.querySelector('#copyta');
+  ta.value = t;
+  ta.focus();
+  try { ta.setSelectionRange(0, t.length); } catch (e) {}
+}
+
+let toastT;
+function toast(msg) {
+  let el = $('#toast');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'toast';
+    el.style.cssText = 'position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:300;' +
+      'background:rgba(20,22,26,.9);color:#fff;padding:9px 18px;border-radius:8px;font-size:13px;' +
+      'transition:opacity .2s;pointer-events:none';
+    document.body.appendChild(el);
+  }
+  el.textContent = msg;
+  el.style.opacity = 1;
+  clearTimeout(toastT);
+  toastT = setTimeout(() => { el.style.opacity = 0; }, 2200);
+}
+
+/* ---------- 搜索 ---------- */
+$('#q').addEventListener('input', e => {
+  const k = e.target.value.trim().toLowerCase();
+  document.querySelectorAll('.sec').forEach(s => {
+    s.style.display = !k || s.dataset.name.toLowerCase().includes(k) ? '' : 'none';
+  });
+});
+
+/* ---------- 防保存 ---------- */
+// 只挡图片区；输入框和复制兜底文本框要放行，否则手机上没法长按复制
+document.addEventListener('contextmenu', e => {
+  const t = e.target;
+  if (t && (t.tagName === 'TEXTAREA' || t.tagName === 'INPUT')) return;
+  e.preventDefault();
+});
+document.addEventListener('dragstart', e => e.preventDefault());
+document.addEventListener('selectstart', e => {
+  const t = e.target;
+  if (t && (t.tagName === 'TEXTAREA' || t.tagName === 'INPUT')) return;
+  if (t && t.classList && (t.classList.contains('note') || t.classList.contains('copyta'))) return;
+  e.preventDefault();
+});
+
+build();
+</script>
+</body>
+</html>
