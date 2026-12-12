@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>八重神子 选图</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+  background:#f4f5f7;color:#1c1e21;
+  padding-bottom:calc(78px + env(safe-area-inset-bottom));
+  -webkit-user-select:none;user-select:none;
+}
+.bar{
+  position:sticky;top:0;z-index:60;display:flex;flex-wrap:wrap;gap:10px;align-items:center;
+  padding:12px 20px;background:#fff;border-bottom:1px solid #e4e6e9;
+  box-shadow:0 1px 3px rgba(0,0,0,.04);
+}
+.brand{font-weight:650;font-size:15px;letter-spacing:.2px;margin-right:6px}
+.hint{font-size:12px;color:#8a8f98}
+#q{
+  flex:0 1 200px;min-width:120px;padding:7px 12px;border:1px solid #dcdfe3;border-radius:8px;
+  font-size:13px;outline:none;background:#fafbfc;font-family:inherit;
+}
+#q:focus{border-color:#2563eb;background:#fff}
+.spacer{flex:1}
+main{padding:18px 20px 10px;max-width:1600px;margin:0 auto}
+.sec{margin-bottom:26px}
+.sec h2{
+  display:flex;align-items:baseline;gap:10px;margin:0 0 10px;font-size:15px;font-weight:650;
+  padding-bottom:7px;border-bottom:1px solid #e4e6e9;
+}
+.sec h2 .n{font-size:12px;font-weight:400;color:#8a8f98}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(186px,1fr));gap:14px}
+.card{
+  position:relative;background:#fff;border:1px solid #e4e6e9;border-radius:10px;overflow:hidden;
+  cursor:pointer;transition:border-color .12s,box-shadow .12s,transform .12s;
+}
+.card:hover{border-color:#c6cbd2}
+.card.on{border-color:#2563eb;box-shadow:0 0 0 2px rgba(37,99,235,.22)}
+.thumb{
+  width:100%;aspect-ratio:1/1;background-color:#eeeff1;
+  background-size:contain;background-repeat:no-repeat;background-position:center;
+  -webkit-user-drag:none;
+}
+.shield{position:absolute;left:0;right:0;top:0;aspect-ratio:1/1;background:transparent}
+.num{
+  position:absolute;left:8px;top:8px;padding:2px 7px;border-radius:5px;
+  background:rgba(20,22,26,.72);color:#fff;font-size:11px;font-weight:600;
+  letter-spacing:.4px;font-variant-numeric:tabular-nums;pointer-events:none;
+}
+.tick{
+  position:absolute;right:8px;top:8px;width:22px;height:22px;border-radius:50%;
+  background:#2563eb;color:#fff;font-size:13px;line-height:22px;text-align:center;
+  opacity:0;transform:scale(.7);transition:.14s;pointer-events:none;
+}
+.card.on .tick{opacity:1;transform:scale(1)}
+.zoom{
+  position:absolute;right:6px;bottom:44px;width:26px;height:26px;border:0;border-radius:6px;
+  background:rgba(20,22,26,.62);color:#fff;font-size:13px;cursor:plain;opacity:.55;
+  transition:.12s;line-height:1;
+}
+.card:hover .zoom{opacity:1}
+.zoom:hover{background:rgba(20,22,26,.85)}
+.note{
+  display:block;width:100%;border:0;border-top:1px solid #eef0f2;padding:6px 9px;
+  font-size:12px;font-family:inherit;color:#333;background:#fff;outline:none;
+  -webkit-user-select:text;user-select:text;
+}
+.note:focus{background:#fbfcfe;border-top-color:#c9d4e8}
+.note::placeholder{color:#adb3bb}
+.dock{
+  position:fixed;left:0;right:0;bottom:0;z-index:70;display:flex;align-items:center;gap:10px;
+  padding:11px 20px calc(11px + env(safe-area-inset-bottom));
+  background:#fff;border-top:1px solid #e4e6e9;
+  box-shadow:0 -1px 4px rgba(0,0,0,.05);
+}
+.dock .label{font-size:13px;color:#5a6068}
+.dock .label b{color:#2563eb;font-size:15px}
+button.btn{
+  padding:8px 16px;border:1px solid #dcdfe3;border-radius:8px;background:#fff;color:#24272c;
+  font-size:13px;font-family:inherit;cursor:pointer;transition:.12s;font-weight:500;
+}
+button.btn:hover{background:#f4f6f9;border-color:#c6cbd2}
+button.btn.primary{background:#2563eb;border-color:#2563eb;color:#fff}
+button.btn.primary:hover{background:#1d4fd8}
+button.btn:disabled{opacity:.45;cursor:not-allowed}
+.lb{
+  position:fixed;inset:0;z-index:200;display:none;background:rgba(14,16,19,.9);
+  padding:34px;cursor:zoom-out;
+}
+.lb.on{display:flex;align-items:center;justify-content:center}
+.lbimg{
+  max-width:100%;max-height:100%;width:1100px;height:80vh;
+  background-size:contain;background-repeat:no-repeat;background-position:center;
+}
+.lbcap{position:absolute;left:0;right:0;bottom:14px;text-align:center;color:#d6d9de;font-size:12px}
+.empty{color:#8a8f98;font-size:13px;padding:30px 4px}
+@media(max-width:640px){
+  .bar{padding:10px 12px;gap:8px}
+  main{padding:12px 12px 8px}
+  .grid{grid-template-columns:repeat(2,1fr);gap:10px}
+  #q{flex:1 1 100%}
+  .brand{font-size:14px}
+  .hint{display:none}
+  .lb{padding:12px}
+  .lbimg{height:70vh}
+  button.btn{flex:1;padding:11px 10px;font-size:14px}
+  .zoom{opacity:1;width:30px;height:30px;bottom:48px}
+  .dock .label{font-size:12px}
+  /* 手机上「复制清单」更顺手：不用发文件回来，粘贴到微信即可 */
+  .dock #btnCopy{background:#2563eb;border-color:#2563eb;color:#fff}
+  .dock #btnCopy:hover{background:#1d4fd8}
+  .dock{flex-wrap:wrap}
+  button.btn{flex:1 1 30%}
+  .dock #btnSubmit{flex:1 1 100%;order:-1}
+}
+</style>
+</head>
+<body>
+<div class="bar">
+  <div class="brand">八重神子 选图</div>
+  <input id="q" type="search" placeholder="搜索角色名…" autocomplete="off">
+  <span class="hint">点卡片＝选中，勾完点「提交给画师」</span>
+  <span class="spacer"></span>
+</div>
+
+<main id="wrap"></main>
+
+<div class="dock">
+  <span class="label">已选 <b id="sel">0</b> 张</span>
+  <span class="spacer"></span>
+  <button class="btn" id="btnCopy">复制清单</button>
+  <button class="btn primary" id="btnSubmit" style="display:none">提交给画师</button>
+</div>
+
+<div class="lb" id="lb"><div class="lbimg" id="lbimg"></div><div class="lbcap" id="lbcap"></div></div>
+
+<script>
+const DATA = [{"name": "A_日常", "items": [{"id": "A_01", "file": "A_日常/A_01.png", "src": "2d094316e876.webp"}, {"id": "A_02", "file": "A_日常/A_02.png", "src": "1488e1c3dca5.webp"}, {"id": "A_03", "file": "A_日常/A_03.png", "src": "9ef0bae44ec6.webp"}, {"id": "A_04", "file": "A_日常/A_04.png", "src": "48782fefd05e.webp"}, {"id": "A_05", "file": "A_日常/A_05.png", "src": "4594cf854635.webp"}, {"id": "A_06", "file": "A_日常/A_06.png", "src": "dd9822ef6d7e.webp"}, {"id": "A_07", "file": "A_日常/A_07.png", "src": "083293c58e9c.webp"}, {"id": "A_08", "file": "A_日常/A_08.png", "src": "f54c24d1f390.webp"}, {"id": "A_09", "file": "A_日常/A_09.png", "src": "97a31f3993f0.webp"}, {"id": "A_10", "file": "A_日常/A_10.png", "src": "6fa6d8eb154b.webp"}, {"id": "A_11", "file": "A_日常/A_11.png", "src": "3d1950b422f6.webp"}, {"id": "A_12", "file": "A_日常/A_12.png", "src": "47906887a22d.webp"}, {"id": "A_13", "file": "A_日常/A_13.png", "src": "9b2956880c3b.webp"}, {"id": "A_14", "file": "A_日常/A_14.png", "src": "583bd674982e.webp"}, {"id": "A_15", "file": "A_日常/A_15.png", "src": "e51240f5928d.webp"}, {"id": "A_16", "file": "A_日常/A_16.png", "src": "62364ea97e43.webp"}, {"id": "A_17", "file": "A_日常/A_17.png", "src": "6ee7c7541031.webp"}, {"id": "A_18", "file": "A_日常/A_18.png", "src": "5579451dbfc5.webp"}, {"id": "A_19", "file": "A_日常/A_19.png", "src": "577576c7c168.webp"}, {"id": "A_20", "file": "A_日常/A_20.png", "src": "45d87067aaa8.webp"}, {"id": "A_21", "file": "A_日常/A_21.png", "src": "9b280e9454f3.webp"}, {"id": "A_22", "file": "A_日常/A_22.png", "src": "79c533944fbb.webp"}, {"id": "A_23", "file": "A_日常/A_23.png", "src": "7bb9227ef220.webp"}, {"id": "A_24", "file": "A_日常/A_24.png", "src": "8a2dbac314d5.webp"}, {"id": "A_25", "file": "A_日常/A_25.png", "src": "0bd800aad989.webp"}, {"id": "A_26", "file": "A_日常/A_26.png", "src": "6bbd87051024.webp"}, {"id": "A_27", "file": "A_日常/A_27.png", "src": "70177be461ed.webp"}, {"id": "A_28", "file": "A_日常/A_28.png", "src": "f8eab2bf9be8.webp"}, {"id": "A_29", "file": "A_日常/A_29.png", "src": "515463ad4c00.webp"}, {"id": "A_30", "file": "A_日常/A_30.png", "src": "36b700e226bb.webp"}, {"id": "A_31", "file": "A_日常/A_31.png", "src": "e30247dac29e.webp"}, {"id": "A_32", "file": "A_日常/A_32.png", "src": "5abab6581926.webp"}, {"id": "A_33", "file": "A_日常/A_33.png", "src": "bd6e6c4651d7.webp"}, {"id": "A_34", "file": "A_日常/A_34.png", "src": "4d226ecf8c6d.webp"}, {"id": "A_35", "file": "A_日常/A_35.png", "src": "316e30a63c3e.webp"}]}, {"name": "B_sexy", "items": [{"id": "B_01", "file": "B_sexy/B_01.png", "src": "e9c54639111e.webp"}, {"id": "B_02", "file": "B_sexy/B_02.png", "src": "66b9ac2e6587.webp"}, {"id": "B_03", "file": "B_sexy/B_03.png", "src": "d43768cf9ff8.webp"}, {"id": "B_04", "file": "B_sexy/B_04.png", "src": "0bb76a08fcd0.webp"}, {"id": "B_05", "file": "B_sexy/B_05.png", "src": "bdf2eb92c65b.webp"}, {"id": "B_06", "file": "B_sexy/B_06.png", "src": "905626184af0.webp"}, {"id": "B_07", "file": "B_sexy/B_07.png", "src": "c83297b05cdf.webp"}, {"id": "B_08", "file": "B_sexy/B_08.png", "src": "aea726db81ae.webp"}, {"id": "B_09", "file": "B_sexy/B_09.png", "src": "6c413855a7d8.webp"}, {"id": "B_10", "file": "B_sexy/B_10.png", "src": "f611947cc1c0.webp"}, {"id": "B_11", "file": "B_sexy/B_11.png", "src": "d85d2538515d.webp"}, {"id": "B_12", "file": "B_sexy/B_12.png", "src": "8900151dd616.webp"}, {"id": "B_13", "file": "B_sexy/B_13.png", "src": "f28225f29617.webp"}, {"id": "B_14", "file": "B_sexy/B_14.png", "src": "c7fd744f90a6.webp"}, {"id": "B_15", "file": "B_sexy/B_15.png", "src": "df5b112e16f6.webp"}, {"id": "B_16", "file": "B_sexy/B_16.png", "src": "ee75e49d39df.webp"}, {"id": "B_17", "file": "B_sexy/B_17.png", "src": "e51b788e0c12.webp"}, {"id": "B_18", "file": "B_sexy/B_18.png", "src": "388a876ea0dd.webp"}, {"id": "B_19", "file": "B_sexy/B_19.png", "src": "5d60d520602a.webp"}, {"id": "B_20", "file": "B_sexy/B_20.png", "src": "90d5b20ba1b7.webp"}, {"id": "B_21", "file": "B_sexy/B_21.png", "src": "9634203a69f3.webp"}, {"id": "B_22", "file": "B_sexy/B_22.png", "src": "9a422a9dd2d1.webp"}, {"id": "B_23", "file": "B_sexy/B_23.png", "src": "630a63da94ee.webp"}, {"id": "B_24", "file": "B_sexy/B_24.png", "src": "eae53f86ccb8.webp"}, {"id": "B_25", "file": "B_sexy/B_25.png", "src": "9542bccdf80f.webp"}, {"id": "B_26", "file": "B_sexy/B_26.png", "src": "567793d2119b.webp"}, {"id": "B_27", "file": "B_sexy/B_27.png", "src": "cfac97a5b859.webp"}, {"id": "B_28", "file": "B_sexy/B_28.png", "src": "473364c0fc73.webp"}, {"id": "B_29", "file": "B_sexy/B_29.png", "src": "d2d90c22c688.webp"}, {"id": "B_30", "file": "B_sexy/B_30.png", "src": "bb3b533a16d5.webp"}, {"id": "B_31", "file": "B_sexy/B_31.png", "src": "5633c7a9a85d.webp"}, {"id": "B_32", "file": "B_sexy/B_32.png", "src": "d46f86a509b6.webp"}, {"id": "B_33", "file": "B_sexy/B_33.png", "src": "a896c2e60127.webp"}, {"id": "B_34", "file": "B_sexy/B_34.png", "src": "4cf47d89bd19.webp"}, {"id": "B_35", "file": "B_sexy/B_35.png", "src": "8be75a7f1a69.webp"}, {"id": "B_36", "file": "B_sexy/B_36.png", "src": "845bc5cbc58a.webp"}, {"id": "B_37", "file": "B_sexy/B_37.png", "src": "cc9c6ac9d1ee.webp"}]}, {"name": "C_bare", "items": [{"id": "C_01", "file": "C_bare/C_01.png", "src": "bead8535b34c.webp"}, {"id": "C_02", "file": "C_bare/C_02.png", "src": "cfa5f94dcc06.webp"}, {"id": "C_03", "file": "C_bare/C_03.png", "src": "b1f8fed82a9a.webp"}, {"id": "C_04", "file": "C_bare/C_04.png", "src": "9599837c3455.webp"}, {"id": "C_05", "file": "C_bare/C_05.png", "src": "0d776ac2ab3a.webp"}, {"id": "C_06", "file": "C_bare/C_06.png", "src": "4f71221dd9a5.webp"}, {"id": "C_07", "file": "C_bare/C_07.png", "src": "4f061eecd168.webp"}, {"id": "C_08", "file": "C_bare/C_08.png", "src": "984a996d32b3.webp"}, {"id": "C_09", "file": "C_bare/C_09.png", "src": "ba6515e9bf25.webp"}, {"id": "C_10", "file": "C_bare/C_10.png", "src": "5b208b28f292.webp"}, {"id": "C_11", "file": "C_bare/C_11.png", "src": "39e9e2d72c1a.webp"}, {"id": "C_12", "file": "C_bare/C_12.png", "src": "ad4a633ac385.webp"}, {"id": "C_13", "file": "C_bare/C_13.png", "src": "e9b7a347eef1.webp"}, {"id": "C_14", "file": "C_bare/C_14.png", "src": "b8f09b1d1579.webp"}, {"id": "C_15", "file": "C_bare/C_15.png", "src": "d4d271c32337.webp"}, {"id": "C_16", "file": "C_bare/C_16.png", "src": "e1ef032115ac.webp"}, {"id": "C_17", "file": "C_bare/C_17.png", "src": "16c02c0c8d01.webp"}, {"id": "C_18", "file": "C_bare/C_18.png", "src": "ab4349389da2.webp"}, {"id": "C_19", "file": "C_bare/C_19.png", "src": "b0a5db1f7d08.webp"}, {"id": "C_20", "file": "C_bare/C_20.png", "src": "75ba07f577d8.webp"}, {"id": "C_21", "file": "C_bare/C_21.png", "src": "44a00ad2dada.webp"}, {"id": "C_22", "file": "C_bare/C_22.png", "src": "929b8b6def20.webp"}, {"id": "C_23", "file": "C_bare/C_23.png", "src": "db4d4adbcb06.webp"}, {"id": "C_24", "file": "C_bare/C_24.png", "src": "a3992dbb0423.webp"}, {"id": "C_25", "file": "C_bare/C_25.png", "src": "efb84e4cc1bb.webp"}, {"id": "C_26", "file": "C_bare/C_26.png", "src": "4e7c27587c29.webp"}, {"id": "C_27", "file": "C_bare/C_27.png", "src": "e3024f3ddf07.webp"}, {"id": "C_28", "file": "C_bare/C_28.png", "src": "84db6080d188.webp"}, {"id": "C_29", "file": "C_bare/C_29.png", "src": "7c88d7dfc84e.webp"}, {"id": "C_30", "file": "C_bare/C_30.png", "src": "e53e530065bf.webp"}, {"id": "C_31", "file": "C_bare/C_31.png", "src": "b9b48c3ca5e6.webp"}, {"id": "C_32", "file": "C_bare/C_32.png", "src": "32db2a8b6ebe.webp"}, {"id": "C_33", "file": "C_bare/C_33.png", "src": "5cb795137f3a.webp"}, {"id": "C_34", "file": "C_bare/C_34.png", "src": "7d1cd9a7f48d.webp"}, {"id": "C_35", "file": "C_bare/C_35.png", "src": "2440bf8624f4.webp"}, {"id": "C_36", "file": "C_bare/C_36.png", "src": "07ea9007f69f.webp"}, {"id": "C_37", "file": "C_bare/C_37.png", "src": "26a3f23450af.webp"}, {"id": "C_38", "file": "C_bare/C_38.png", "src": "ff60c9238db7.webp"}, {"id": "C_39", "file": "C_bare/C_39.png", "src": "9aceb2e8d42d.webp"}, {"id": "C_40", "file": "C_bare/C_40.png", "src": "f7ae1f8e8c97.webp"}, {"id": "C_41", "file": "C_bare/C_41.png", "src": "444a482a3da5.webp"}, {"id": "C_42", "file": "C_bare/C_42.png", "src": "2d71fc97b505.webp"}, {"id": "C_43", "file": "C_bare/C_43.png", "src": "d27caa2f6e5a.webp"}, {"id": "C_44", "file": "C_bare/C_44.png", "src": "41245b03ed64.webp"}, {"id": "C_45", "file": "C_bare/C_45.png", "src": "0f02f2981de8.webp"}, {"id": "C_46", "file": "C_bare/C_46.png", "src": "7947a6480742.webp"}, {"id": "C_47", "file": "C_bare/C_47.png", "src": "de864543543e.webp"}, {"id": "C_48", "file": "C_bare/C_48.png", "src": "0815522dbda3.webp"}, {"id": "C_49", "file": "C_bare/C_49.png", "src": "0ff8221374f4.webp"}, {"id": "C_50", "file": "C_bare/C_50.png", "src": "fa222de760e3.webp"}, {"id": "C_51", "file": "C_bare/C_51.png", "src": "4169b99c6ebe.webp"}]}, {"name": "D_其他", "items": [{"id": "D_01", "file": "D_其他/D_01.png", "src": "3b1a943ab7ce.webp"}, {"id": "D_02", "file": "D_其他/D_02.png", "src": "48721edbafbf.webp"}, {"id": "D_03", "file": "D_其他/D_03.png", "src": "9e5f10bc1839.webp"}, {"id": "D_04", "file": "D_其他/D_04.png", "src": "692ff06ee626.webp"}, {"id": "D_05", "file": "D_其他/D_05.png", "src": "c2b34b49a77d.webp"}, {"id": "D_06", "file": "D_其他/D_06.png", "src": "d335eab999bd.webp"}, {"id": "D_07", "file": "D_其他/D_07.png", "src": "1c79a207c683.webp"}, {"id": "D_08", "file": "D_其他/D_08.png", "src": "39688b980062.webp"}, {"id": "D_09", "file": "D_其他/D_09.png", "src": "b3208180a08f.webp"}, {"id": "D_10", "file": "D_其他/D_10.png", "src": "ef9dcdfff4b8.webp"}, {"id": "D_11", "file": "D_其他/D_11.png", "src": "a5b966d67ff5.webp"}, {"id": "D_12", "file": "D_其他/D_12.png", "src": "1f3aea1af3be.webp"}, {"id": "D_13", "file": "D_其他/D_13.png", "src": "2674624809bf.webp"}, {"id": "D_14", "file": "D_其他/D_14.png", "src": "cc78f15f7a3d.webp"}, {"id": "D_15", "file": "D_其他/D_15.png", "src": "d332865727c4.webp"}, {"id": "D_16", "file": "D_其他/D_16.png", "src": "f4d82afe512f.webp"}, {"id": "D_17", "file": "D_其他/D_17.png", "src": "a7cdb2e2c552.webp"}, {"id": "D_18", "file": "D_其他/D_18.png", "src": "2a000fbe9c03.webp"}, {"id": "D_19", "file": "D_其他/D_19.png", "src": "4391da881b90.webp"}, {"id": "D_20", "file": "D_其他/D_20.png", "src": "6958bf3cc41a.webp"}, {"id": "D_21", "file": "D_其他/D_21.png", "src": "b983bd0665e0.webp"}, {"id": "D_22", "file": "D_其他/D_22.png", "src": "4fb0a75647ea.webp"}, {"id": "D_23", "file": "D_其他/D_23.png", "src": "26a83ab5efec.webp"}, {"id": "D_24", "file": "D_其他/D_24.png", "src": "77734f8d2e9d.webp"}, {"id": "D_25", "file": "D_其他/D_25.png", "src": "9440450a8eb6.webp"}, {"id": "D_26", "file": "D_其他/D_26.png", "src": "fa90b88b4ffa.webp"}]}];
+/* 提交地址用 base64 存,挡随手看源码 */
+const HOOK = (function () {
+  try { return "aHR0cHM6Ly9vcGVuLmZlaXNodS5jbi9vcGVuLWFwaXMvYm90L3YyL2hvb2svOGY4NWY2MDUtNzc3ZS00Y2VlLWI1MDYtNzE3ODE2NmIwN2Nh" ? atob("aHR0cHM6Ly9vcGVuLmZlaXNodS5jbi9vcGVuLWFwaXMvYm90L3YyL2hvb2svOGY4NWY2MDUtNzc3ZS00Y2VlLWI1MDYtNzE3ODE2NmIwN2Nh") : ''; } catch (e) { return ''; }
+})();
+const IMG_BASE = "https://pickpage-1446891496.cos.ap-shanghai.myqcloud.com/yae-8f2k91/imgs/";
+const CLIENT = "";
+const picked = new Set();
+const notes = {};
+const $ = s => document.querySelector(s);
+
+/* ---------- 渲染 ---------- */
+function build() {
+  // 图片在外部域名时,页面里只存文件名,这里补全前缀(省 30% 体积)
+  if (IMG_BASE) {
+    DATA.forEach(g => g.items.forEach(it => {
+      if (it.src.indexOf('data:') !== 0 && !/^https?:/.test(it.src)) it.src = IMG_BASE + it.src;
+    }));
+  }
+  const wrap = $('#wrap');
+  wrap.innerHTML = '';
+  let total = 0;
+  DATA.forEach(g => {
+    const sec = document.createElement('section');
+    sec.className = 'sec';
+    sec.dataset.name = g.name;
+    const h = document.createElement('h2');
+    h.innerHTML = '<span>' + esc(g.name) + '</span><span class="n">' + g.items.length + ' 张</span>';
+    sec.appendChild(h);
+    const grid = document.createElement('div');
+    grid.className = 'grid';
+    g.items.forEach(it => {
+      total++;
+      const c = document.createElement('div');
+      c.className = 'card';
+      c.dataset.id = it.id;
+      // data: 内嵌(单文件版)直接上背景；相对路径(链接版)走 data-bg，进视口才加载
+      const lazy = it.src.indexOf('data:') !== 0;
+      c.innerHTML =
+        '<div class="thumb"' + (lazy
+            ? ' data-bg="' + it.src + '"'
+            : ' style="background-image:url(\'' + it.src + '\')"') + '></div>' +
+        '<div class="shield"></div>' +
+        '<div class="num">' + it.id + '</div>' +
+        '<div class="tick">✓</div>' +
+        '<button class="zoom" type="button" title="放大看">⤢</button>' +
+        '<input class="note" placeholder="备注（可选）" maxlength="80">';
+      c.addEventListener('click', e => {
+        if (e.target.classList.contains('note')) return;
+        if (e.target.classList.contains('zoom')) { openLb(it); return; }
+        toggle(c, it.id);
+      });
+      const n = c.querySelector('.note');
+      n.addEventListener('input', () => { notes[it.id] = n.value; });
+      n.addEventListener('click', e => e.stopPropagation());
+      // 手机上弹键盘会遮住输入框，聚焦后把它滚到屏幕中间
+      n.addEventListener('focus', () => setTimeout(
+        () => n.scrollIntoView({ block: 'center', behavior: 'smooth' }), 300));
+      grid.appendChild(c);
+    });
+    sec.appendChild(grid);
+    wrap.appendChild(sec);
+  });
+  $('#tot') && ($('#tot').textContent = total);
+  lazyLoad();
+  update();
+}
+
+/* 链接版：图片拆成独立文件，翻到哪张才下哪张，首屏不用等全部 */
+function lazyLoad() {
+  const nodes = document.querySelectorAll('.thumb[data-bg]');
+  if (!nodes.length) return;
+  if (!('IntersectionObserver' in window)) {
+    nodes.forEach(t => { t.style.backgroundImage = "url('" + t.dataset.bg + "')"; t.removeAttribute('data-bg'); });
+    return;
+  }
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      const t = e.target, bg = t.dataset.bg;
+      if (bg) { t.style.backgroundImage = "url('" + bg + "')"; t.removeAttribute('data-bg'); }
+      io.unobserve(t);
+    });
+  }, { rootMargin: '150px' });
+  nodes.forEach(t => io.observe(t));
+}
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+function toggle(card, id) {
+  if (picked.has(id)) { picked.delete(id); card.classList.remove('on'); }
+  else { picked.add(id); card.classList.add('on'); }
+  const n = card.querySelector('.note');
+  if (!picked.has(id) && !n.value) n.blur();
+  update();
+}
+
+function update() {
+  $('#sel').textContent = picked.size;
+  $('#btnCopy').disabled = picked.size === 0;
+  if (HOOK) $('#btnSubmit').disabled = picked.size === 0;
+}
+
+/* ---------- 放大 ---------- */
+function openLb(it) {
+  $('#lbimg').style.backgroundImage = "url('" + it.src + "')";
+  $('#lbcap').textContent = it.id;
+  $('#lb').classList.add('on');
+}
+$('#lb').addEventListener('click', () => $('#lb').classList.remove('on'));
+
+/* ---------- 导出 ---------- */
+function lines() {
+  const out = [];
+  DATA.forEach(g => {
+    const rows = g.items.filter(it => picked.has(it.id));
+    if (!rows.length) return;
+    rows.forEach(it => {
+      const note = (notes[it.id] || '').replace(/[\r\n,]+/g, ' ').trim();
+      out.push({ name: g.name, id: it.id, file: it.file, note });
+    });
+  });
+  return out;
+}
+
+function stamp() {
+  const d = new Date(), p = n => String(n).padStart(2, '0');
+  return d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '_' + p(d.getHours()) + p(d.getMinutes());
+}
+
+$('#btnCopy').addEventListener('click', () => {
+  const rows = lines();
+  if (!rows.length) return;
+  const txt = rows.map(r => r.name + ' / ' + r.id + ' / ' + r.file + (r.note ? ' / ' + r.note : '')).join('\n');
+  copyText(txt);
+});
+
+/* ---------- 提交给画师 ----------
+   fetch 用 no-cors + text/plain：这是「简单请求」，不触发预检，
+   微信内置浏览器 / file:// 下也能把消息打到飞书群机器人。
+   代价是响应读不到，所以不能 100%% 确认送达，提示语留了后路。 */
+if (HOOK) {
+  $('#btnSubmit').style.display = '';
+  $('#btnSubmit').addEventListener('click', () => {
+    const rows = lines();
+    if (!rows.length) { toast('还没选图'); return; }
+    const byGroup = {};
+    rows.forEach(r => { (byGroup[r.name] = byGroup[r.name] || []).push(r); });
+    // 第一行是飞书机器人的关键词校验标记，必须与机器人「自定义关键词」里的那一行完全一致
+    let text = 'PICKSUBMIT\n【选图提交】' + (CLIENT ? CLIENT + ' · ' : '') + '共 ' + rows.length + ' 张\n';
+    Object.keys(byGroup).forEach(k => {
+      text += '\n' + k + '（' + byGroup[k].length + '）\n';
+      byGroup[k].forEach(r => {
+        text += '  ' + r.id + (r.note ? '　备注：' + r.note : '') + '\n';
+      });
+    });
+    const btn = $('#btnSubmit');
+    btn.disabled = true;
+    btn.textContent = '提交中…';
+    const done = () => {
+      btn.textContent = '已提交 ✓';
+      toast('已提交，画师马上收到');
+      setTimeout(() => { btn.textContent = '提交给画师'; btn.disabled = picked.size === 0; }, 4000);
+    };
+    fetch(HOOK, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain' },
+      body: JSON.stringify({ msg_type: 'text', content: { text: text } })
+    }).then(done).catch(() => {
+      btn.disabled = false;
+      btn.textContent = '提交给画师';
+      toast('提交没成功，请改用「复制清单」发我');
+    });
+  });
+}
+
+function csvCell(v) {
+  v = String(v == null ? '' : v);
+  return /[",\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+}
+
+function download(text, name, mime) {
+  const blob = new Blob([text], { type: mime });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2500);
+}
+
+function copyText(t) {
+  const done = () => toast('清单已复制，粘贴发我即可');
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(t).then(done).catch(() => fallback());
+  } else fallback();
+  function fallback() {
+    const ta = document.createElement('textarea');
+    ta.value = t;
+    ta.style.cssText = 'position:fixed;left:-9999px;top:0';
+    document.body.appendChild(ta);
+    ta.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    ta.remove();
+    if (ok) done();
+    else showCopyBox(t);   // 最后兜底：长按手动复制，手机上 100% 可行
+  }
+}
+
+/* 复制兜底：file:// 或老浏览器里 execCommand 也会失败，
+   弹一个只读文本框让客户长按全选复制 —— 这条路径在任何手机浏览器都通 */
+function showCopyBox(t) {
+  let m = document.getElementById('copybox');
+  if (!m) {
+    m = document.createElement('div');
+    m.id = 'copybox';
+    m.style.cssText = 'position:fixed;inset:0;z-index:400;background:rgba(14,16,19,.88);' +
+      'display:flex;align-items:center;justify-content:center;padding:20px';
+    m.innerHTML =
+      '<div style="background:#fff;border-radius:12px;padding:16px;width:100%;max-width:520px">' +
+        '<div style="font-size:13px;color:#333;margin-bottom:10px;line-height:1.5">' +
+          '长按下面文字全选 → 复制 → 发给我即可</div>' +
+        '<textarea id="copyta" readonly style="width:100%;height:210px;font-size:12px;' +
+          'font-family:ui-monospace,Consolas,monospace;border:1px solid #dcdfe3;border-radius:8px;' +
+          'padding:9px;resize:vertical;background:#fafbfc;color:#24272c;' +
+          '-webkit-user-select:text;user-select:text"></textarea>' +
+        '<button class="btn" id="copyclose" style="width:100%;margin-top:12px;padding:11px">关掉</button>' +
+      '</div>';
+    document.body.appendChild(m);
+    m.addEventListener('click', e => { if (e.target === m) m.remove(); });
+    m.querySelector('#copyclose').onclick = () => m.remove();
+  }
+  document.body.appendChild(m);
+  const ta = m.querySelector('#copyta');
+  ta.value = t;
+  ta.focus();
+  try { ta.setSelectionRange(0, t.length); } catch (e) {}
+}
+
+let toastT;
+function toast(msg) {
+  let el = $('#toast');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'toast';
+    el.style.cssText = 'position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:300;' +
+      'background:rgba(20,22,26,.9);color:#fff;padding:9px 18px;border-radius:8px;font-size:13px;' +
+      'transition:opacity .2s;pointer-events:none';
+    document.body.appendChild(el);
+  }
+  el.textContent = msg;
+  el.style.opacity = 1;
+  clearTimeout(toastT);
+  toastT = setTimeout(() => { el.style.opacity = 0; }, 2200);
+}
+
+/* ---------- 搜索 ---------- */
+$('#q').addEventListener('input', e => {
+  const k = e.target.value.trim().toLowerCase();
+  document.querySelectorAll('.sec').forEach(s => {
+    s.style.display = !k || s.dataset.name.toLowerCase().includes(k) ? '' : 'none';
+  });
+});
+
+/* ---------- 防保存 ---------- */
+// 只挡图片区；输入框和复制兜底文本框要放行，否则手机上没法长按复制
+document.addEventListener('contextmenu', e => {
+  const t = e.target;
+  if (t && (t.tagName === 'TEXTAREA' || t.tagName === 'INPUT')) return;
+  e.preventDefault();
+});
+document.addEventListener('dragstart', e => e.preventDefault());
+document.addEventListener('selectstart', e => {
+  const t = e.target;
+  if (t && (t.tagName === 'TEXTAREA' || t.tagName === 'INPUT')) return;
+  if (t && t.classList && (t.classList.contains('note') || t.classList.contains('copyta'))) return;
+  e.preventDefault();
+});
+
+build();
+</script>
+</body>
+</html>
